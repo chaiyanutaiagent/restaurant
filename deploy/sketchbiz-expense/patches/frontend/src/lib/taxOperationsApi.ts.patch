@@ -1,0 +1,13 @@
+--- a/src/lib/taxOperationsApi.ts
++++ b/src/lib/taxOperationsApi.ts
+@@ -3,8 +3,8 @@
+ import type { TaxExportRow, TaxExportType, TaxOperationsDashboard } from "@/types/taxOperations";
+ 
+ export const taxOperationsApi = {
+-  dashboard: (year: number, month: number, branchId?: string | null) =>
+-    api.get<ApiResponse<TaxOperationsDashboard>>("/tax-operations/dashboard", { params: { year, month, branch_id: branchId || undefined } }),
++  dashboard: (year: number, month: number, branchId?: string | null, signal?: AbortSignal) =>
++    api.get<ApiResponse<TaxOperationsDashboard>>("/tax-operations/dashboard", { signal, params: { year, month, branch_id: branchId || undefined } }),
+   syncLegacy: (year: number, month: number, branchId?: string | null) =>
+     api.post<ApiResponse<{ sales: number; purchases: number }>>("/tax-operations/sync/legacy", { year, month, branch_id: branchId || null }),
+   reconcile: (year: number, month: number, branchId?: string | null) =>

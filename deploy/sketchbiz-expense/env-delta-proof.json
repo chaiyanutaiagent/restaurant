@@ -1,0 +1,9 @@
+{
+  "status": "PASS_NEW_ENV_CONFIG_DELTA_ONLY",
+  "unchanged_lifecycle_core_sha256": "edf409e17c21cde86b9ebd3eae907eef0de6fc5cbad819ea63eb97719ca5f974",
+  "old_14_cases_rerun": false,
+  "runtime_only_flag": "INTAKE_ENABLED=true",
+  "original_config_unchanged": true,
+  "owner_env_unchanged": true,
+  "limits": "Only expected_config override tested; real stage metadata still gates before production stop"
+}

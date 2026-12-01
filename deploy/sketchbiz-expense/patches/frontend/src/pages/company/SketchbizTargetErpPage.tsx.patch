@@ -1,0 +1,11 @@
+--- a/src/pages/company/SketchbizTargetErpPage.tsx
++++ b/src/pages/company/SketchbizTargetErpPage.tsx
+@@ -40,7 +40,7 @@
+  },[attempt]);
+  const store=result?.home?.stores[0],metrics=result?.home?.metrics;
+  return <main className="unified-shop" style={{maxWidth:1100,margin:'auto',padding:20,overflowWrap:'anywhere'}}><header><h1>ERP · บริหารร้าน</h1><CompanyMenuLink/><Link to="/branches">ทะเบียนสาขา / กลับ POS</Link></header>
+- {result?.phase==='available'&&isSketchbizFinanceIdentity(auth)&&<nav aria-label="บัญชีของร้าน" className="panel row">{auth.hasPermission('accounting.report.view')&&<Link to="/accounting">บัญชีและรายการบัญชี</Link>}{auth.hasPermission('accounting.payment.view')&&<Link to="/payable?tab=invoices">เจ้าหนี้ / ใบแจ้งหนี้</Link>}</nav>}
++ {result?.phase==='available'&&isSketchbizFinanceIdentity(auth)&&<nav aria-label="บัญชีของร้าน" className="panel row">{['intake.submit','intake.admin.review','intake.accounting.review'].some(auth.hasPermission)&&<Link to="/company/intake">ค่าใช้จ่าย</Link>}{auth.hasPermission('accounting.report.view')&&<><Link to="/company/cost-analysis">กำไรหลังค่าใช้จ่าย</Link><Link to="/tax-center">ทะเบียนภาษี</Link></>}{auth.hasPermission('accounting.report.view')&&<Link to="/accounting">บัญชีและรายการบัญชี</Link>}{auth.hasPermission('accounting.payment.view')&&<Link to="/payable?tab=invoices">เจ้าหนี้ / ใบแจ้งหนี้</Link>}</nav>}
+  {result?.phase==='available'&&<ProductWorkspaceEntry/>}
+  <ProductWorkspaceDetails available={result?.phase==='available'}>
+  {!result?<p role="status">กำลังตรวจบริบทและสิทธิ์ร้านปัจจุบันใหม่…</p>:<><h2>{labels[result.phase]}</h2><p role={result.phase==='available'?'status':'alert'}>{result.reason}</p>

@@ -1,0 +1,10 @@
+--- a/app/config.py
++++ b/app/config.py
+@@ -412,6 +412,7 @@
+     cors_origins: list[str]
+     app_name: str
+     app_version: str
++    intake_enabled: bool = False
+     enable_api_docs: bool | None = None
+     celery_broker_url: str
+     celery_result_backend: str

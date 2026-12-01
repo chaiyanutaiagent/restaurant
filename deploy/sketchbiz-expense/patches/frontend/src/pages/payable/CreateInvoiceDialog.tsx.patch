@@ -1,0 +1,149 @@
+--- a/src/pages/payable/CreateInvoiceDialog.tsx
++++ b/src/pages/payable/CreateInvoiceDialog.tsx
+@@ -11,7 +11,10 @@
+ import type { ApiResponse } from "@/types/api";
+ import type { PurchaseOrder, Supplier } from "@/types/purchase";
+ 
++export type IntakeExpenseSource = { id: string; subtotal: string; vat_amount: string; occurred_on: string; document_number: string; input_vat_claimable: boolean };
++
+ type Props = {
++  intakeSource?: IntakeExpenseSource;
+   open: boolean;
+   onOpenChange: (open: boolean) => void;
+   onSuccess: () => Promise<void> | void;
+@@ -57,7 +60,7 @@
+   return dt.toISOString().slice(0, 10);
+ }
+ 
+-export default function CreateInvoiceDialog({ open, onOpenChange, onSuccess }: Props): JSX.Element {
++export default function CreateInvoiceDialog({ open, onOpenChange, onSuccess, intakeSource }: Props): JSX.Element {
+   const { toast } = useToast();
+   const branchId = useAuthStore((state) => state.branchId);
+   const companyId = useAuthStore((state) => state.companyId);
+@@ -83,6 +86,13 @@
+     setForm({supplier_id:String(body.supplier_id),po_id:String(body.po_id ?? ''),supplier_ref:String(body.supplier_ref ?? ''),tax_invoice_number:String(body.tax_invoice_number ?? ''),tax_invoice_date:String(body.tax_invoice_date ?? ''),input_vat_claimable:Boolean(body.input_vat_claimable),nonclaimable_reason:String(body.nonclaimable_reason ?? ''),invoice_date:String(body.invoice_date),subtotal:String(body.subtotal),vat_amount:String(body.vat_amount),wht_amount:'0.00',note:String(body.note ?? '')});
+   }, [recovery.pendingBody]);
+   const scopeChanged = formScope.current !== scopeKey;
++  const sourceConflict = !!intakeSource && !!recovery.pendingBody && recovery.pendingBody.intake_submission_id !== intakeSource.id;
++  useEffect(() => {
++    if (open && intakeSource && !recovery.pendingBody && !uncertain) setForm({ ...EMPTY_FORM, supplier_ref: intakeSource.document_number,
++      subtotal: intakeSource.subtotal, vat_amount: intakeSource.vat_amount,
++      invoice_date: intakeSource.occurred_on, input_vat_claimable: intakeSource.input_vat_claimable,
++      nonclaimable_reason: Number(intakeSource.vat_amount) > 0 ? '' : 'เอกสารต้นทางไม่มี VAT' });
++  }, [open, intakeSource?.id, recovery.pendingBody, uncertain]);
+ 
+   const suppliersQuery = useQuery({
+     queryKey: ["purchase", "suppliers", "create-invoice", scopeKey],
+@@ -100,7 +110,7 @@
+     queryFn: async () => (
+       await poApi.list({ supplier_id: form.supplier_id, page: 1, limit: 200 })
+     ).data as ApiResponse<Array<{ id: string; po_number: string; status: string }>>,
+-    enabled: open && Boolean(form.supplier_id)
++    enabled: open && !intakeSource && Boolean(form.supplier_id)
+   });
+ 
+   const poOptions = useMemo(
+@@ -130,7 +140,7 @@
+       ...prev,
+       supplier_id: value,
+       po_id: "",
+-      vat_amount: round2(subtotal * 0.07),
++      vat_amount: intakeSource ? intakeSource.vat_amount : round2(subtotal * 0.07),
+       wht_amount: "0.00"
+     }));
+   }
+@@ -170,6 +180,7 @@
+   }
+ 
+   async function submit(): Promise<void> {
++    if (sourceConflict) return;
+     const latest = useAuthStore.getState();
+     if (submitting.current || !recovery.ready || recovery.busy || recovery.error || recovery.otherPending || formScope.current !== [latest.companyId, latest.branchId, latest.user?.id].join(":") || scopeChanged) return;
+     if (!recovery.pendingBody && !uncertain && (poLoading || poFailed || !suppliersQuery.isSuccess || (form.po_id && (!poListQuery.isSuccess || !poOptions.some((po) => po.id === form.po_id))))) return;
+@@ -190,6 +201,7 @@
+     try {
+       const payload = retryPayload.current ?? {
+         idempotency_key: requestKey.current,
++        intake_submission_id: intakeSource?.id,
+         supplier_id: form.supplier_id,
+         branch_id: branchId,
+         po_id: form.po_id || null,
+@@ -214,14 +226,15 @@
+       onOpenChange(false);
+       try { await onSuccess(); } catch { toast({ title: "บันทึกแล้ว แต่อ่านรายการล่าสุดไม่สำเร็จ", variant: "destructive" }); }
+     } catch (error) {
++      const detail = (error as { response?: { data?: { detail?: unknown } } }).response?.data?.detail;
+       const httpStatus = (error as { response?: { status?: number } })?.response?.status;
+       if (!uncertain && httpStatus && httpStatus >= 400 && httpStatus < 500) {
+         retryPayload.current = null;
+         requestKey.current = crypto.randomUUID();
+       } else setUncertain(true);
+       toast({
+-        title: "สร้างใบแจ้งหนี้ไม่สำเร็จ",
+-        description: !httpStatus || httpStatus >= 500 || uncertain ? "ยังยืนยันผลไม่ได้ ส่งซ้ำด้วยรหัสและข้อมูลเดิม อาจบันทึกคำขอเดิมหากครั้งแรกยังไม่สำเร็จ ห้ามสร้างใบใหม่ซ้ำ" : error instanceof Error ? error.message : "กรุณาตรวจข้อมูลก่อนลองใหม่",
++        title: intakeSource ? "เชื่อมค่าใช้จ่ายไม่สำเร็จ" : "สร้างใบแจ้งหนี้ไม่สำเร็จ",
++        description: !httpStatus || httpStatus >= 500 || uncertain ? "ยังยืนยันผลไม่ได้ ส่งซ้ำด้วยรหัสและข้อมูลเดิม อาจบันทึกคำขอเดิมหากครั้งแรกยังไม่สำเร็จ ห้ามสร้างใบใหม่ซ้ำ" : intakeSource && typeof detail === "string" ? detail : error instanceof Error ? error.message : "กรุณาตรวจข้อมูลก่อนลองใหม่",
+         variant: "destructive"
+       });
+     } finally {
+@@ -234,7 +247,8 @@
+     <Dialog open={open} onOpenChange={onOpenChange}>
+       <DialogContent className="max-w-3xl">
+         <DialogHeader>
+-          <DialogTitle>สร้างใบแจ้งหนี้</DialogTitle>
++          <DialogTitle>{intakeSource ? 'เชื่อมค่าใช้จ่ายกับเจ้าหนี้เดิม' : 'สร้างใบแจ้งหนี้'}</DialogTitle>
++          {intakeSource && <p className="text-sm">อ้างอิงค่าใช้จ่ายที่ลงบัญชีแล้ว ไม่ลงรายจ่ายหรือสต๊อกซ้ำ ชำระและหักภาษีผ่านหน้าการจ่ายเดิม</p>}
+         </DialogHeader>
+ 
+         {scopeChanged && <p role="alert">บริบทร้านหรือผู้ใช้เปลี่ยนแล้ว ไม่สามารถส่งข้อมูลเดิมข้ามขอบเขต</p>}
+@@ -242,7 +256,8 @@
+         {recovery.otherPending && <p role="alert">มีคำขอบันทึกการจ่ายเดิมค้างอยู่ ให้เปิดแบบฟอร์มบันทึกการจ่ายเดิมก่อน</p>}
+         {recovery.enabled && !recovery.ready && !recovery.error && <p role="status">กำลังอ่านคำขอเจ้าหนี้เดิมจากอุปกรณ์…</p>}
+         {(suppliersQuery.isError || poListQuery.isError || poFailed) && <p role="alert">อ่านผู้จำหน่ายหรือ PO ไม่สำเร็จ ยังบันทึกข้อมูลที่อ้างอิงไม่ได้</p>}
+-        <fieldset disabled={saving || uncertain || scopeChanged || !recovery.ready || recovery.otherPending || Boolean(recovery.error)}>
++        {sourceConflict && <p role="alert">มีคำขอตั้งหนี้เดิมของเอกสารอื่นรอตรวจผล กรุณาตรวจรายการเจ้าหนี้เดิมก่อน ไม่สร้างคำขอซ้ำ</p>}
++        <fieldset disabled={sourceConflict || saving || uncertain || scopeChanged || !recovery.ready || recovery.otherPending || Boolean(recovery.error)}>
+         <div className="grid gap-4 md:grid-cols-2">
+           <div className="space-y-2">
+             <Label>ซัพพลายเออร์*</Label>
+@@ -255,7 +270,7 @@
+           </div>
+           <div className="space-y-2">
+             <Label>อ้างอิง PO</Label>
+-            <select className="h-10 w-full rounded-md border border-gray-300 px-3 text-sm" value={form.po_id} onChange={(event) => void handlePoChange(event.target.value)} disabled={!form.supplier_id}>
++            <select className="h-10 w-full rounded-md border border-gray-300 px-3 text-sm" value={form.po_id} onChange={(event) => void handlePoChange(event.target.value)} disabled={!!intakeSource || !form.supplier_id}>
+               <option value="">ไม่อ้างอิง</option>
+               {poOptions.map((item) => (
+                 <option key={item.id} value={item.id}>{item.po_number}</option>
+@@ -268,7 +283,7 @@
+           </div>
+           <div className="space-y-2">
+             <Label>วันที่ใบแจ้งหนี้*</Label>
+-            <Input type="date" value={form.invoice_date} onChange={(event) => updateField("invoice_date", event.target.value)} />
++            <Input type="date" disabled={!!intakeSource} value={form.invoice_date} onChange={(event) => updateField("invoice_date", event.target.value)} />
+           </div>
+           <div className="space-y-2">
+             <Label>เลขใบกำกับภาษี</Label>
+@@ -288,11 +303,11 @@
+           </div>
+           <div className="space-y-2">
+             <Label>ยอดรวมก่อน VAT*</Label>
+-            <Input type="number" value={form.subtotal} onChange={(event) => updateField("subtotal", event.target.value)} />
++            <Input type="number" disabled={!!intakeSource} value={form.subtotal} onChange={(event) => updateField("subtotal", event.target.value)} />
+           </div>
+           <div className="space-y-2">
+             <Label>VAT (ภาษีซื้อ)</Label>
+-            <Input type="number" value={form.vat_amount} onChange={(event) => updateField("vat_amount", event.target.value)} />
++            <Input type="number" disabled={!!intakeSource} value={form.vat_amount} onChange={(event) => updateField("vat_amount", event.target.value)} />
+           </div>
+           <div className="space-y-2">
+             <Label>WHT (คำนวณตอนจ่าย)</Label>
+@@ -317,7 +332,7 @@
+ 
+         <DialogFooter>
+           <Button variant="outline" onClick={() => onOpenChange(false)}>ยกเลิก</Button>
+-          <Button disabled={saving || scopeChanged || !recovery.ready || recovery.busy || recovery.otherPending || Boolean(recovery.error) || (!uncertain && (poLoading || poFailed || !suppliersQuery.isSuccess || (Boolean(form.po_id) && !poListQuery.isSuccess)))} onClick={() => void submit()}>{saving ? "กำลังบันทึก…" : uncertain ? "ส่งคำขอเดิมซ้ำ" : "บันทึก"}</Button>
++          <Button disabled={sourceConflict || saving || scopeChanged || !recovery.ready || recovery.busy || recovery.otherPending || Boolean(recovery.error) || (!uncertain && (poLoading || poFailed || !suppliersQuery.isSuccess || (Boolean(form.po_id) && !poListQuery.isSuccess)))} onClick={() => void submit()}>{saving ? "กำลังบันทึก…" : uncertain ? "ส่งคำขอเดิมซ้ำ" : "บันทึก"}</Button>
+         </DialogFooter>
+       </DialogContent>
+     </Dialog>

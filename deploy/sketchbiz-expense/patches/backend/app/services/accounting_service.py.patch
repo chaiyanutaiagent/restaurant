@@ -1,0 +1,18 @@
+--- a/app/services/accounting_service.py
++++ b/app/services/accounting_service.py
+@@ -414,6 +414,15 @@
+ 
+     async def reverse_entry(self, entry_id: uuid.UUID, company_id: uuid.UUID, user_id: uuid.UUID, *, commit: bool = True) -> JournalEntry:
+         entry = await self.get_entry(entry_id, company_id)
++        if entry.reference_type == "IntakeSubmission":
++            from app.models.payable import SupplierInvoice
++            from app.services.document_lifecycle_service import document_lock
++            await document_lock(self.db, company_id, "accounting", "posting")
++            await self.db.refresh(entry, ["is_reversed", "is_posted", "reversed_by"])
++            linked = await self.db.scalar(select(SupplierInvoice.id).where(
++                SupplierInvoice.company_id == company_id, SupplierInvoice.source_journal_id == entry.id))
++            if linked is not None:
++                raise HTTPException(409, "สมุดรายวันนี้เชื่อมเจ้าหนี้/การจ่ายแล้ว ต้องให้บัญชีตรวจต้นทางและหนี้ร่วมกันก่อนกลับรายการ")
+         if entry.is_reversed:
+             raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Journal entry already reversed")
+         if entry.entry_type == "manual" and entry.created_by == user_id:

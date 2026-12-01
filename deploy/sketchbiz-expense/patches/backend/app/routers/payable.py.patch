@@ -1,0 +1,11 @@
+--- a/app/routers/payable.py
++++ b/app/routers/payable.py
+@@ -92,7 +92,7 @@
+     db: AsyncSession = Depends(get_db),
+ ) -> dict[str, Any]:
+     check_write_branch(current, payload.branch_id)
+-    invoice = await PayableService(db).create_invoice(current.company_id, current.user_id, payload)
++    invoice = await PayableService(db).create_invoice(current.company_id, current.user_id, payload, current=current)
+     return ok(SupplierInvoiceRead.model_validate(invoice).model_dump())
+ 
+ 

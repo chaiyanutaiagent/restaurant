@@ -1,0 +1,9 @@
+--- a/src/lib/sketchbizFinanceEntry.ts
++++ b/src/lib/sketchbizFinanceEntry.ts
+@@ -8,5 +8,5 @@
+   business_type:auth.businessType,target_database:auth.targetDatabase,
+  } as BranchDetail,true);
+ }
+-export function isSketchbizFinancePath(path:string):boolean{return path==='/accounting'||path==='/payable';}
++export function isSketchbizFinancePath(path:string):boolean{return ['/accounting','/payable','/company/intake','/company/cost-analysis','/tax-center'].includes(path);}
+ 

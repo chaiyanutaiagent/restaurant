@@ -1,0 +1,5 @@
+{
+  "executed_scenario_sha256": "453769d31c828fb184c2fa68f528125c84ed9286a056ffa121e580180797eea4",
+  "published_harness_sha256": "a65c7808910ccb615e89067d3faafe85fafe597c8cb6c6cf75c923df9c39c3f5",
+  "difference": "Only fixture restore cleanup changed to typed ORM; passed HTTP assertions not rerun; cleanup separately executed in finish-unrun.py"
+}

@@ -1,0 +1,16 @@
+--- a/app/routers/tax_operations.py
++++ b/app/routers/tax_operations.py
+@@ -30,6 +30,13 @@
+     current: TokenData = Depends(view_tax),
+     db: AsyncSession = Depends(get_db),
+ ) -> dict[str, Any]:
++    # Dedicated Sketchbiz runtime admits only this read route. Pin an omitted
++    # branch to the signed session; never turn a branch read into a company read.
++    if current.branch_id is not None:
++        if branch_id is not None and branch_id != current.branch_id:
++            from fastapi import HTTPException
++            raise HTTPException(403, "Tax report branch does not match the current branch")
++        branch_id = current.branch_id
+     return ok(await TaxOperationsService(db).dashboard(current.company_id, year, month, branch_id))
+ 
+ 

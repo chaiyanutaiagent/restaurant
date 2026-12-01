@@ -1,0 +1,49 @@
+--- a/app/capabilities_v1/middleware.py
++++ b/app/capabilities_v1/middleware.py
+@@ -29,6 +29,8 @@
+ 
+ # Existing native GET handlers only; this is not an entitlement or role grant.
+ FINANCE_READ_ROUTES = {
++ "/api/v1/company/cost-analysis": "accounting.report.view",
++ "/api/v1/tax-operations/dashboard": "accounting.report.view",
+  "/api/v1/accounting/accounts": "accounting.report.view",
+  "/api/v1/accounting/accounts/{account_id}": "accounting.report.view",
+  "/api/v1/accounting/accounts/{account_id}/ledger": "accounting.report.view",
+@@ -73,7 +75,23 @@
+  if method!='POST' or path not in FINANCE_WRITE_ROUTES:return None
+  return Rule(permission=FINANCE_WRITE_ROUTES[path]) if source_kind in ('retail','takeaway','restaurant') else Rule(unsupported=True)
+ 
++def intake_rule(method,path,source_kind):
++ prefix='/api/v1/company/intake'
++ uid=r'[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}'
++ permission=None
++ if method=='GET' and (path in (prefix,prefix+'/exports/history') or re.fullmatch(prefix+r'/(?:exports/'+uid+'|'+uid+r'(?:/evidence(?:/'+uid+')?)?)',path)):
++  pass  # Existing router's any-Intake permission dependency remains mandatory.
++ elif method=='POST' and path==prefix:permission='intake.submit'
++ elif method=='POST' and path==prefix+'/exports':permission='intake.accounting.review'
++ elif method=='POST' and re.fullmatch(prefix+'/'+uid+'/actions',path):
++  pass  # Existing transition validates action, role, maker/checker and request key.
++ elif method=='POST' and re.fullmatch(prefix+'/'+uid+'/evidence',path):permission='intake.submit'
++ else:return None
++ return Rule(permission=permission) if source_kind in ('retail','takeaway','restaurant') else Rule(unsupported=True)
++
+ def classify(method,path,payload,source_kind=None):
++ intake=intake_rule(method,path,source_kind)
++ if intake is not None:return intake
+  finance_write=finance_write_rule(method,path,source_kind)
+  if finance_write is not None:return finance_write
+  finance=finance_read_rule(method,path,source_kind)
+@@ -259,6 +277,13 @@
+      identities=getattr(scope.get('app').state,'sketchbiz_presentation_identities',{}) if scope.get('app') else {}
+      kinds=[i.kind for i in identities.values() if (str(fresh.company_id),str(fresh.brand_id),str(fresh.branch_id),fresh.business_type,fresh.target_database)==(self.binding.company_id,i.brand_id,i.branch_id,i.business_type,i.target_database)]
+      if len(kinds)>1:raise HTTPException(503,{'code':'ambiguous_presentation_source'})
++     expense_route=intake_rule(method,path,kinds[0] if kinds else None) is not None or (method=='GET' and path in ('/api/v1/company/cost-analysis','/api/v1/tax-operations/dashboard'))
++     if expense_route:
++      if not finance_source_allowed(fresh,kinds[0] if kinds else None) or (str(selected.brand_id),str(selected.branch_id))!=(str(fresh.brand_id),str(fresh.branch_id)):
++       raise HTTPException(403,{'code':'expense_source_scope_denied'})
++      agreed,enabled=await access.entitlements()
++      if not agreed.get('erp') or not enabled.get('erp'):
++       raise HTTPException(403,{'code':'expense_erp_not_enabled'})
+      rule=classify(method,path,payload,kinds[0] if kinds else None)
+      if finance_read_rule(method,path,kinds[0] if kinds else None) is not None and not finance_source_allowed(fresh,kinds[0] if kinds else None):
+       raise HTTPException(403,{'code':'finance_source_scope_denied'})

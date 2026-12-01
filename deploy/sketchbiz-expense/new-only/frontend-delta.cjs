@@ -1,0 +1,33 @@
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
+const ts=require('/Users/user/Projects/restaurant/frontend/node_modules/typescript');
+const root=path.resolve(__dirname,'../frontend'),source=p=>fs.readFileSync(path.join(root,p),'utf8');
+const evaluate=(text,context)=>vm.runInNewContext(ts.transpileModule(text,{compilerOptions:{target:ts.ScriptTarget.ES2020}}).outputText,context);
+const finance=source('src/lib/sketchbizFinanceEntry.ts');
+const parsed=ts.createSourceFile('finance.ts',finance,ts.ScriptTarget.Latest,true);
+const func=parsed.statements.find(n=>ts.isFunctionDeclaration(n)&&n.name.text==='isSketchbizFinancePath').getText(parsed).replace('export ','');
+for(const url of ['/company/intake','/company/cost-analysis','/tax-center'])assert.equal(evaluate(func+';isSketchbizFinancePath(url)',{url}),true);
+const frame=source('src/components/layout/SketchbizWorkspaceFrame.tsx');
+assert.match(frame,/isSketchbizFinancePath\(location.pathname\)&&isSketchbizFinanceIdentity\(auth\)/);
+const app=source('src/App.tsx');
+assert.match(app,/<ProtectedRoute permissions=\{\["intake.submit", "intake.admin.review", "intake.accounting.review"\]\} \/>\}><Route path="\/company\/intake"/);
+const dialog=source('src/pages/payable/CreateInvoiceDialog.tsx');
+const conflict=dialog.match(/const sourceConflict = ([^;]+);/)[1];
+for(const [requested,pending,want] of [['A','B',true],['A','A',false],['A',null,false]]){
+ assert.equal(evaluate('('+conflict+')',{intakeSource:{id:requested},recovery:{pendingBody:pending?{intake_submission_id:pending}:null}}),want);
+}
+assert.match(dialog,/if \(sourceConflict\) return;/);
+assert.match(dialog,/retryPayload.current \?\? \{\s*idempotency_key: requestKey.current,\s*intake_submission_id: intakeSource\?\.id/);
+assert.match(dialog,/open && intakeSource && !recovery.pendingBody && !uncertain/);
+const tax=source('src/pages/accounting/TaxCenterPage.tsx');
+const key=tax.match(/useMemo\(\(\) => (readOnlyTarget \? \["tax-operations"[^\n]+?), \[readOnlyTarget/)[1];
+const context={readOnlyTarget:true,companyId:'company',brandId:'brand',branchId:'branch',userId:'user',year:2026,month:12};
+const original=JSON.stringify(evaluate('('+key+')',context));
+for(const field of ['companyId','brandId','branchId','userId'])assert.notEqual(JSON.stringify(evaluate('('+key+')',{...context,[field]:'other'})),original);
+assert.match(tax,/queryFn: async \(\{ signal \}\) => .*dashboard\(year, month, readOnlyTarget \? branchId : undefined, signal\)/);
+assert.match(tax,/dashboard.branch_id !== branchId/);
+const manage=tax.match(/const canManage = ([^;]+);/)[1];
+assert.equal(evaluate('('+manage+')',{readOnlyTarget:true,hasPermission:()=>true}),false);
+assert.match(tax,/ร้านนี้เปิดดูทะเบียนภาษี/);
+const intake=source('src/pages/company/CompanyIntakePage.tsx');
+assert.match(intake,/has\('accounting.tax.view'\) \|\| has\('accounting.report.view'\) \|\| has\('system.company.edit'\)/);
+console.log(JSON.stringify({status:'PASS',scope:'Only new target frame/protected path, pending-source interaction, tax cache/signal/branch and read-only/link delta',old_suites_rerun:false,normal_browser_verified:false}));

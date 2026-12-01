@@ -1,0 +1,170 @@
+--- a/app/services/payable_service.py
++++ b/app/services/payable_service.py
+@@ -7,7 +7,7 @@
+ import json
+ 
+ from fastapi import HTTPException, status
+-from sqlalchemy import and_, func, select, text
++from sqlalchemy import and_, or_, func, select, text
+ from sqlalchemy.ext.asyncio import AsyncSession
+ from sqlalchemy.orm import selectinload
+ 
+@@ -51,7 +51,11 @@
+         from app.services.document_lifecycle_service import document_lock
+         if data.idempotency_key is None:
+             raise HTTPException(422, "Invoice request key is required")
+-        fingerprint = hashlib.sha256(json.dumps(data.model_dump(mode="json"), sort_keys=True).encode()).hexdigest()
++        request_payload = data.model_dump(mode="json")
++        # Preserve pre-Intake request hashes for existing invoice retries.
++        if request_payload.get("intake_submission_id") is None:
++            request_payload.pop("intake_submission_id", None)
++        fingerprint = hashlib.sha256(json.dumps(request_payload, sort_keys=True).encode()).hexdigest()
+         await document_lock(self.db, company_id, "supplier_invoice_request", data.idempotency_key)
+         receipt = await self.db.scalar(select(AuditLog).where(
+             AuditLog.company_id == company_id, AuditLog.action == "accounting.invoice.request",
+@@ -146,6 +150,7 @@
+         company_id: uuid.UUID,
+         user_id: uuid.UUID,
+         data: SupplierInvoiceCreate,
++        *, current=None,
+     ) -> SupplierInvoice:
+         await self._validate_branch(company_id, data.branch_id)
+         scoped = self._sketchbiz_po_scope(company_id, data.branch_id)
+@@ -162,10 +167,35 @@
+                 if reference and await self.db.scalar(select(SupplierInvoice.id).where(
+                     SupplierInvoice.company_id == company_id, SupplierInvoice.supplier_id == data.supplier_id,
+                     SupplierInvoice.status != "cancelled",
++                    *([] if data.intake_submission_id is None else [or_(SupplierInvoice.intake_submission_id.is_(None), SupplierInvoice.intake_submission_id != data.intake_submission_id)]),
+                     func.lower(func.trim(getattr(SupplierInvoice, field))) == reference.lower(),
+                 ).limit(1)):
+                     raise HTTPException(409, "This supplier document already has an invoice; use the existing record")
+         supplier = await self._get_supplier(company_id, data.supplier_id)
++        source = source_entry = source_hash = None
++        if data.intake_submission_id is not None:
++            from app.services.intake_payable_service import prepare_link
++            source, source_entry, source_hash, existing = await prepare_link(self.db, current, data, supplier)
++            if existing is not None:
++                if scoped:
++                    self.db.add(AuditLog(company_id=company_id, branch_id=data.branch_id, user_id=user_id,
++                        action="accounting.invoice.request", resource="SupplierInvoiceRequest",
++                        resource_id=str(data.idempotency_key),
++                        new_value={"fingerprint": fingerprint, "invoice_id": str(existing.id)}))
++                    await self.db.commit()
++                return await self.get_invoice(existing.id, company_id)
++        if data.tax_invoice_number:
++            from app.services.document_lifecycle_service import document_lock
++            await document_lock(self.db, company_id, "accounting", "posting")
++            await document_lock(self.db, company_id, "input_tax_document",
++                f"{supplier.id}:{data.tax_invoice_number}:{data.tax_invoice_date}")
++            duplicates = (await self.db.scalars(select(SupplierInvoice).where(
++                SupplierInvoice.company_id == company_id, SupplierInvoice.supplier_id == supplier.id,
++                SupplierInvoice.tax_invoice_number == data.tax_invoice_number,
++                SupplierInvoice.tax_invoice_date == data.tax_invoice_date,
++                SupplierInvoice.deleted_at.is_(None), SupplierInvoice.status != "cancelled"))).all()
++            if any(source is not None or row.intake_submission_id is not None for row in duplicates):
++                raise HTTPException(409, "ใบกำกับภาษีนี้ผูกเจ้าหนี้ไว้แล้ว ไม่สร้างซ้ำจาก Intake")
+         due_date = data.invoice_date + timedelta(days=int(supplier.payment_term_days or 0))
+         total_amount = q2(Decimal(data.subtotal) + Decimal(data.vat_amount) - Decimal(data.wht_amount))
+         remaining_amount = total_amount
+@@ -201,6 +231,9 @@
+             branch_id=data.branch_id,
+             supplier_id=data.supplier_id,
+             po_id=data.po_id,
++            intake_submission_id=source.id if source is not None else None,
++            source_journal_id=source_entry.id if source_entry is not None else None,
++            source_link_hash=source_hash,
+             invoice_number=invoice_number,
+             supplier_ref=data.supplier_ref,
+             tax_invoice_number=data.tax_invoice_number,
+@@ -222,7 +255,12 @@
+         self.db.add(invoice)
+         await self.db.flush()
+ 
+-        if purchase_entry is not None:
++        if source_entry is not None:
++            await append_event(self.db, invoice, "supplier_invoice", "intake_expense_linked", user_id,
++                "Reuse posted expense; no expense or stock reposting", {"intake_id": str(source.id), "journal_id": str(source_entry.id)})
++            from app.services.intake_payable_service import capture_input_tax
++            await capture_input_tax(self.db, invoice, supplier, user_id)
++        elif purchase_entry is not None:
+             await append_event(self.db, invoice, "supplier_invoice", "purchase_posting_linked", user_id,
+                 "Reuse the existing purchase posting", {"journal_id": str(purchase_entry.id), "po_id": str(po.id),
+                     "subtotal": str(invoice.subtotal), "vat_amount": str(invoice.vat_amount),
+@@ -319,6 +357,8 @@
+         ).with_for_update().execution_options(populate_existing=True))
+         if invoice is None:
+             raise HTTPException(status_code=404, detail="Supplier invoice not found")
++        if invoice.intake_submission_id is not None:
++            raise HTTPException(409, "เจ้าหนี้จากรายจ่ายที่ลงบัญชีแล้วต้องให้บัญชีตรวจคู่บัญชีเดิม ไม่ยกเลิกหรือล้างหนี้แยกจากต้นทาง")
+         if invoice.status != "unpaid":
+             raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Only unpaid invoices can be cancelled")
+ 
+@@ -371,6 +411,12 @@
+         invoice_map = {invoice.id: invoice for invoice in invoices}
+         calculations = {item.invoice_id: payment_tax(invoice_map[item.invoice_id], item) for item in data.allocations}
+ 
++        for invoice in invoices:
++            if invoice.intake_submission_id is not None:
++                from app.services.tax_operations_service import TaxOperationsService
++                await TaxOperationsService(self.db)._ensure_period_mutable(company_id, data.payment_date, invoice.branch_id, serialize_intake=True)
++                if calculations[invoice.id]["wht_amount"] > 0 and (not invoice.supplier.tax_id or invoice.supplier.tax_entity_type not in {"individual", "juristic"}):
++                    raise HTTPException(409, "ต้องระบุเลขภาษีและประเภทบุคคลของผู้รับก่อนหักภาษีรายจ่ายนี้")
+         total_allocated = Decimal("0.00")
+         total_wht = Decimal("0.00")
+         created_allocations: list[APPaymentAllocation] = []
+@@ -498,6 +544,11 @@
+         if len(invoice_map) != len(invoice_ids):
+             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="One or more invoices not found")
+ 
++        for invoice in invoices:
++            if invoice.intake_submission_id is not None:
++                entry = await AccountingService(self.db).get_entry(invoice.source_journal_id, company_id)
++                if not entry.is_posted or entry.is_reversed or entry.branch_id != invoice.branch_id:
++                    raise HTTPException(409, "สมุดรายวันรายจ่ายต้นทางไม่พร้อม กรุณาให้บัญชีตรวจรายการเดิม")
+         supplier_ids = {invoice.supplier_id for invoice in invoices}
+         if len(supplier_ids) > 1:
+             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="All allocations must be for the same supplier")
+@@ -637,8 +688,12 @@
+                     SupplierInvoice.deleted_at.is_(None),
+                     SupplierInvoice.status != "cancelled",
+                     *([] if branch_ids is None else [SupplierInvoice.branch_id.in_(branch_ids)]),
+-                    func.extract("year", SupplierInvoice.invoice_date) == year,
+-                    func.extract("month", SupplierInvoice.invoice_date) == month,
++                    or_(and_(SupplierInvoice.intake_submission_id.is_(None),
++                        func.extract("year", SupplierInvoice.invoice_date) == year,
++                        func.extract("month", SupplierInvoice.invoice_date) == month),
++                        and_(SupplierInvoice.intake_submission_id.is_not(None),
++                        func.extract("year", func.coalesce(SupplierInvoice.tax_invoice_date, SupplierInvoice.invoice_date)) == year,
++                        func.extract("month", func.coalesce(SupplierInvoice.tax_invoice_date, SupplierInvoice.invoice_date)) == month)),
+                 )
+             )
+         ).all()
+@@ -656,6 +711,28 @@
+             input_vat_total = q2(sum((Decimal(item.vat_amount or 0) for item in input_invoices), Decimal("0")))
+             output_doc_count = len(output_docs)
+             input_invoice_count = len(input_invoices)
++        bridge_ids = {str(item.id) for item in input_invoices if item.intake_submission_id is not None}
++        if bridge_ids:
++            # A newly linked expense must not hide pre-sync invoices, or double
++            # count invoices already represented (including excluded rows).
++            all_input_sources = (await self.db.scalars(select(TaxLedgerEntry).where(
++                TaxLedgerEntry.company_id == company_id,
++                TaxLedgerEntry.tax_direction == "input",
++                TaxLedgerEntry.source_document_type == "supplier_invoice",
++                TaxLedgerEntry.source_document_id.in_([str(item.id) for item in input_invoices])))).all()
++            represented = {row.source_document_id for row in all_input_sources
++                if row.tax_direction == "input" and row.source_document_type == "supplier_invoice"}
++            input_rows = [row for row in tax_ledger if row.tax_direction == "input" and row.status == "posted"]
++            legacy = [item for item in input_invoices if str(item.id) not in represented and item.input_vat_claimable]
++            input_vat_total = q2(sum((Decimal(row.tax_amount) for row in input_rows), Decimal("0"))
++                + sum((Decimal(item.vat_amount) for item in legacy), Decimal("0")))
++            input_invoice_count = len(input_rows) + len(legacy)
++            if all(row.tax_direction == "input" and row.source_document_type == "supplier_invoice"
++                   and row.source_document_id in bridge_ids for row in tax_ledger):
++                # No pre-existing general Tax Center sync: retain its old output
++                # document basis instead of erasing output VAT on first input link.
++                output_vat_total = q2(sum((Decimal(item.vat_amount) for item in output_docs), Decimal("0")))
++                output_doc_count = len(output_docs)
+         net_vat_payable = q2(output_vat_total - input_vat_total)
+ 
+         next_month_year = year + (1 if month == 12 else 0)

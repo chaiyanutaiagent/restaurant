@@ -1,0 +1,13 @@
+--- a/app/sketchbiz_runtime.py
++++ b/app/sketchbiz_runtime.py
+@@ -70,8 +70,8 @@
+ # FastAPI's included-router wrappers are deferred and have no `.path`.
+ # Select concrete source APIRoutes from the approved routers instead of silently
+ # dropping their login/ERP routes while filtering the top-level app wrappers.
+-from app.routers import auth,membership,company_foundation,company_brands,system,products,purchase,stock,reports,tax_settings,takeaway,company_kitchen,company_distribution,accounting,payable
+-for module in (auth,membership,company_foundation,company_brands,system,products,purchase,stock,reports,tax_settings,takeaway,company_kitchen,company_distribution,accounting,payable):
++from app.routers import auth,membership,company_foundation,company_brands,system,products,purchase,stock,reports,tax_settings,takeaway,company_kitchen,company_distribution,accounting,payable,intake,cost_analysis,tax_operations
++for module in (auth,membership,company_foundation,company_brands,system,products,purchase,stock,reports,tax_settings,takeaway,company_kitchen,company_distribution,accounting,payable,intake,cost_analysis,tax_operations):
+  routers=[module.router]+([module.public_router] if module is takeaway else [])
+  for source_router in routers:
+   for route in source_router.routes:

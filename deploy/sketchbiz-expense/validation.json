@@ -1,0 +1,145 @@
+{
+  "status": "NEW_ONLY_PASSED",
+  "old_suites_rerun": false,
+  "payments": false,
+  "migration": {
+    "status": "PASS",
+    "track": "recipeops0034 -> sbexpense0035",
+    "role": "fcs_sketchbiz_ops",
+    "new_tables_runtime_read_write": true,
+    "physical_scope": "disposable unique PG only; production verifier not run here"
+  },
+  "configuration": {
+    "status": "PASS",
+    "new_roles_delta": [
+      {
+        "role_id": "19f2676c-1ddf-4779-952d-218b78a1509f",
+        "branch_id": "9d64f015-45da-420b-8826-2f29ef29f5a1",
+        "actor_id": "8f44303f-1146-4026-81b0-ee42bcf7cbcf",
+        "added": [
+          "accounting.payment.create",
+          "intake.accounting.review",
+          "intake.admin.review"
+        ]
+      },
+      {
+        "role_id": "7fbbedb5-3d3b-405d-9614-1c9a2c800706",
+        "branch_id": "56605ba7-776b-48ba-8f21-87f8c369551a",
+        "actor_id": "30768fdd-1c99-4284-bf3a-ec46ef2e0e05",
+        "added": [
+          "intake.submit"
+        ]
+      },
+      {
+        "role_id": "8abb7197-420b-4f14-8394-400bda49c663",
+        "branch_id": "5274a72a-26e9-43cb-836b-693f9e5e605f",
+        "actor_id": "30768fdd-1c99-4284-bf3a-ec46ef2e0e05",
+        "added": [
+          "intake.submit"
+        ]
+      },
+      {
+        "role_id": "95d23be7-33d5-4590-a2fa-edc4709a8d45",
+        "branch_id": "56605ba7-776b-48ba-8f21-87f8c369551a",
+        "actor_id": "8f44303f-1146-4026-81b0-ee42bcf7cbcf",
+        "added": [
+          "accounting.payment.create",
+          "intake.accounting.review",
+          "intake.admin.review"
+        ]
+      },
+      {
+        "role_id": "c71f2dfa-ccbe-41a7-817e-8eb453e719c8",
+        "branch_id": "9d64f015-45da-420b-8826-2f29ef29f5a1",
+        "actor_id": "30768fdd-1c99-4284-bf3a-ec46ef2e0e05",
+        "added": [
+          "intake.submit"
+        ]
+      },
+      {
+        "role_id": "ccf386b2-7422-4ffd-8807-2ca5aa9ddf7d",
+        "branch_id": "5274a72a-26e9-43cb-836b-693f9e5e605f",
+        "actor_id": "8f44303f-1146-4026-81b0-ee42bcf7cbcf",
+        "added": [
+          "accounting.payment.create",
+          "intake.accounting.review",
+          "intake.admin.review"
+        ]
+      }
+    ],
+    "account": {
+      "created": true,
+      "account_id": "4e43370c-923b-4732-b73a-1b429c3cd1b9",
+      "code": "2103"
+    },
+    "configuration_created_journals": false,
+    "opening_balances": false,
+    "setup_source": "direct prerequisite only, not repeated financial assertions"
+  },
+  "http_assertions": [
+    "Actual target route selector/middleware native authenticated 3-scope read binding; explicit other branch denied",
+    "New nullable source field does not change the exact pre-Intake invoice request fingerprint",
+    "New Intake identity/native transport key composition: one AP, two request receipts, no journal repost or payment; maker denied",
+    "New target expense routing retains ERP-disabled denial"
+  ],
+  "http_cleanup_error": "All assertions passed; fixture JSON literal was parsed as :true bind. Preserved failure; corrected cleanup separately without rerun.",
+  "remaining": {
+    "fixture_cleanup": "RESTORED_WITH_TYPED_ORM_PARAMETER",
+    "http_assertion_groups_reused": [
+      "Actual target route selector/middleware native authenticated 3-scope read binding; explicit other branch denied",
+      "New nullable source field does not change the exact pre-Intake invoice request fingerprint",
+      "New Intake identity/native transport key composition: one AP, two request receipts, no journal repost or payment; maker denied",
+      "New target expense routing retains ERP-disabled denial"
+    ],
+    "http_requests_repeated": false,
+    "migration_configuration_repeated": false,
+    "build_repeated": false,
+    "frontend_exit_code": 0,
+    "frontend_source_sha256": "f828f2fdcb6e726cd69bc8e7fd029cd5be28a72bdedeb450ddcd43425a3c571c",
+    "status": "PASS_ALL_NEW_ONLY_GROUPS"
+  },
+  "frontend_build": {
+    "state": "BUILD_PASSED",
+    "public_env": {
+      "VITE_UNIFIED_SHOP_UI": "true",
+      "VITE_SKETCHBIZ_PRODUCT_CANDIDATE": "true",
+      "VITE_API_BASE_URL": "/api/sketchbiz",
+      "CI_DISABLE_PWA": "true"
+    },
+    "old_suites_rerun": false,
+    "results": [
+      {
+        "name": "typecheck",
+        "command": [
+          "npm",
+          "run",
+          "type-check"
+        ],
+        "exit_code": 0,
+        "seconds": 25.51
+      },
+      {
+        "name": "build",
+        "command": [
+          "npm",
+          "run",
+          "build",
+          "--",
+          "--base=/sketchbiz/",
+          "--outDir=dist-expense"
+        ],
+        "exit_code": 0,
+        "seconds": 7.87
+      }
+    ],
+    "retirement_worker_preserved": true
+  },
+  "normal_browser": "CTO IAB 3 old gaps PASS; changed target frame/cache/link are focused static/function proof only",
+  "evidence_hashes": {
+    "migration-result.json": "904e24125a58fe05d32638f26ef7ea0122a1c5ec61f06b69e310147282fb8d79",
+    "configuration-result.json": "9ee385507af17492dcb0e7ade89840db1a66fe26c52e010f80fa11aabd5982f6",
+    "http-result.json": "10742984fe704b70b2a369eb3d0c1cb7e086d5b2491c7f5865f76a377169da1f",
+    "finish-result.json": "078981c335609fe189810fc3c79297345dcbdfe4ffb2c8460117d3bb1080a2d3",
+    "frontend-delta.log": "90d0218993b11c97f0395ec03a9f9307043ec485d6b235e3300b25e755ac831d"
+  }
+}

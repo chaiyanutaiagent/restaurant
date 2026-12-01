@@ -1,0 +1,8 @@
+--- a/app/models/__init__.py
++++ b/app/models/__init__.py
+@@ -380,3 +380,5 @@
+ from app.models.managed_deployment import ManagedPrincipal, ManagedOperation
+ 
+ from app.models.pos_installation import POSLoginPolicy,POSBranchEnrollmentPolicy,POSInstallation,POSUserLease,POSLoginChallenge,POSProofReplay
++
++from app.models.intake import IntakeSubmission, IntakeEvent, IntakeEvidence, IntakeExport

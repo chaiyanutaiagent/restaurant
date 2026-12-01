@@ -1,0 +1,28 @@
+--- a/app/services/tax_operations_service.py
++++ b/app/services/tax_operations_service.py
+@@ -362,6 +362,8 @@
+         return {"detected": len(detected), "blockers": len([item for item in detected.values() if item["severity"] in {"error", "blocker"}])}
+ 
+     async def change_period(self, company_id: uuid.UUID, actor_id: uuid.UUID, action: str, data: TaxPeriodAction) -> TaxPeriod:
++        if action == "close":
++            await self._lock_intake_period(company_id, data.year, data.month)
+         period = await self._get_period(company_id, data.year, data.month, data.branch_id, create=True)
+         assert period is not None
+         if action == "review":
+@@ -475,7 +477,15 @@
+         row.reconciliation_status = "pending"
+         return row
+ 
+-    async def _ensure_period_mutable(self, company_id: uuid.UUID, document_date: date, branch_id: uuid.UUID | None) -> None:
++    async def _lock_intake_period(self, company_id: uuid.UUID, year: int, month: int) -> None:
++        # Company/month also covers company-wide close vs a branch expense.
++        # Held until the caller commits/rolls back; no process-local state/TTL.
++        from app.services.document_lifecycle_service import document_lock
++        await document_lock(self.db, company_id, "intake_tax_period", f"{year:04d}-{month:02d}")
++
++    async def _ensure_period_mutable(self, company_id: uuid.UUID, document_date: date, branch_id: uuid.UUID | None, *, serialize_intake: bool = False) -> None:
++        if serialize_intake:
++            await self._lock_intake_period(company_id, document_date.year, document_date.month)
+         conditions = [TaxPeriod.company_id == company_id, TaxPeriod.period_year == document_date.year, TaxPeriod.period_month == document_date.month, TaxPeriod.status.in_(["closed", "locked"])]
+         if branch_id is not None:
+             conditions.append(or_(TaxPeriod.branch_id == branch_id, TaxPeriod.branch_id.is_(None)))

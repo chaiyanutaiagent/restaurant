@@ -1,0 +1,140 @@
+{
+  "base_runtime": "sha256:4b70455459fb6c2191587ba11ccd757e4408fdb9f70ceb0df7b6494864e76df9",
+  "base_owner": "sha256:2a8ee9a72ac837ca00ea351f4183916d03114afb33d5ba995f8d2225affb3f7f",
+  "backend": {
+    "alembic/versions/sbexpense0035_intake_bridge.py": {
+      "before": null,
+      "after": "fd301bf40f53a76b4fe0b26ebf41ae759083745abae0aab8a667c3513527c6fc"
+    },
+    "app/capabilities_v1/middleware.py": {
+      "before": "886d462f462adf4e6f617f2ab6cd7c38b3f10f66815f70cbd0fc747a5b0a4bb1",
+      "after": "3d8ace325c7372d259c2a5a305aaf870ffa3c33b79572f6dfa4a61ee4c212ecb"
+    },
+    "app/config.py": {
+      "before": "d86695f2cf9e06c33e184fecaf24b66669127ff386353f2f76ba29cc48bfab91",
+      "after": "ef500a3f12e25561e90521037b443f74883de249183510d78edaf5586298e9ef"
+    },
+    "app/main.py": {
+      "before": "bfb74ea7fe08924d3ac2dbbc51e62fd510faa72ce72a53c74120b6e72bda96e6",
+      "after": "13a1af0e1902a3521f9af16768899844037573b0aa8679bfcf33170db73cb1fc"
+    },
+    "app/migration_helpers/intake.py": {
+      "before": null,
+      "after": "9b385b4535f250541f6b809359ef9d88d9cd48e82f5422214f685c9a8ef86282"
+    },
+    "app/migration_helpers/intake_payable.py": {
+      "before": null,
+      "after": "7163e1c2bf4ca9b5ddb597803f2919fde064722322e814478f1bc0af847f7bc4"
+    },
+    "app/models/__init__.py": {
+      "before": "7b33e5a3cbb7defda44403d21b3b9fd9c365b4f5708b7af8745fa12a224a33a6",
+      "after": "679178d97b69a832eeca7802a09ca2dd713faa717a6db5b82c21bbc14f26e4c3"
+    },
+    "app/models/intake.py": {
+      "before": null,
+      "after": "a38655480221ce3fc3fac5235ddd9a56d3d5671e7dfd89e241a5fbb0b8ddab90"
+    },
+    "app/models/payable.py": {
+      "before": "ad9968cc8c6e88b30adc8338e3c2810e8236266aa30916788a6ea5c25b728d32",
+      "after": "96ed0ca1cc33d5ba21bba26d61035c2a46c858adc1bd0107f1179454c9a8952f"
+    },
+    "app/routers/intake.py": {
+      "before": null,
+      "after": "5e13e97d924f3e6dd327252562c3145724934f699387f76d86c7d69fea991607"
+    },
+    "app/routers/payable.py": {
+      "before": "98f11ea95d9ac016333a254f4065a7035d5393d3da44f308567955e4ee8ff6d8",
+      "after": "cdf1d477941d289b7c40ce7ef47c361db09fea05b499f50338121367ef689b14"
+    },
+    "app/routers/tax_operations.py": {
+      "before": "ce3ab6036f2148317f12584c838c3e2b6e32f539340d2368efa3c2071ef9a239",
+      "after": "5b68fc92e9d57d3cfef0e550e0ec70cf2d805010d2763dd45441203a10141121"
+    },
+    "app/schemas/intake.py": {
+      "before": null,
+      "after": "f5e071addb96f78fcafeec7d4b3e7d5bb80e622e625691170437dfaa15bc164e"
+    },
+    "app/schemas/payable.py": {
+      "before": "2fb4814d386543d624e1a9f7c98791f1e5b943918b7f02bfff0c9da5a32b7bdb",
+      "after": "6bfce76ce53338bf46e2a46180b0648a188f6adb887318122fce3d7d324f956a"
+    },
+    "app/services/accounting_service.py": {
+      "before": "ffa89c45f73f49f8857eecb4be4bc9e859f79b73eeaf78a1db0a66bfe5497393",
+      "after": "f241faa4f8f3f6982a6d926db349cb05dae476031f53d983ceda436b8356cd83"
+    },
+    "app/services/intake_accounting.py": {
+      "before": null,
+      "after": "7589ee191daf7075013146048016e55e54c4c8d6b9cf024467e4cda4aefab22d"
+    },
+    "app/services/intake_payable_service.py": {
+      "before": null,
+      "after": "c3ff01a29d26cfe5508e3131c8315df8afbd49582206149323c4fb7ff6111519"
+    },
+    "app/services/intake_policy.py": {
+      "before": null,
+      "after": "fe756f9bc7885d560a331b29b18d91271deafd1cf8f426dcd88384b3588aac4d"
+    },
+    "app/services/intake_service.py": {
+      "before": null,
+      "after": "abfa0eb58f3ff8542068cbd55cb3e314e788b7450149f988c89481d1d719db11"
+    },
+    "app/services/payable_service.py": {
+      "before": "66e3a4b700020d86e17419b3325019b7fb460cd7d8b646a0d4b43f719507d051",
+      "after": "29dab62dcc681d171248e755fcc96f04ddb2cf188ee4bc8fc6be6642de15b403"
+    },
+    "app/services/tax_operations_service.py": {
+      "before": "fa13a3238411887bd83b3a3834435806caacda70bd7dc43c64e73023fc855259",
+      "after": "aef04e2e609dc367afab5a2783b1e322b7b09dffafb3677839bfc1c535f6736a"
+    },
+    "app/sketchbiz_runtime.py": {
+      "before": "3d8e2630a2fcf198330ec307e6a9c7b37d34c16317eaf5d57eb11fd2b25747e2",
+      "after": "c4571ef0211573211d8e042625f55a377944dfb654373a4f34af09dfbc892111"
+    }
+  },
+  "frontend": {
+    "src/App.tsx": {
+      "before": "887121712a209e13353011db82059d9234d50e84be5574cf92854483c38e0387",
+      "after": "00b2b13c3feea332eef9bcc0e1bb0b35b1a9e318430178ff1bad5d126ea91e30"
+    },
+    "src/components/layout/SketchbizWorkspaceFrame.tsx": {
+      "before": "268a15c03ba9cc760b43bdada0720c3be30f26f493912b668e57561a1882df4a",
+      "after": "07b0ff6a4d674f949830daf1662bcd4e9aa559ee93ea1df54853a9f2d2406811"
+    },
+    "src/config/companyNavigation.ts": {
+      "before": "24ad08d67cdfd2592aca403faabda4b79a5a16d1601362364a3b64e78b550ebe",
+      "after": "032a91fa1b1478890f3cf81a1f6d34283dbab58b499450eb2d58c1a45356acd6"
+    },
+    "src/lib/sketchbizFinanceEntry.ts": {
+      "before": "bfde65a9f7ef10f849101766c2ed829ac2ea5d580a999e374fcef792200eed9d",
+      "after": "c0bc93cb594a4f374aadda0f2a2ad6c8c51028935b02ffd5f93a478ad330b101"
+    },
+    "src/lib/taxOperationsApi.ts": {
+      "before": "0fdc43d253f5558ae8d90be90ba04de0b97047e352a69d837670f04b673ade25",
+      "after": "65525a7b1e1f436561fc780bcec2d3bde35b2ca724fe566a6a8d814af1b138b3"
+    },
+    "src/pages/accounting/TaxCenterPage.tsx": {
+      "before": "1a1d8f8f33d5a9f07f9a45871a1b0f2860d5e6c556d326e8bfae3f4fcf906397",
+      "after": "d6eaef181af4aa617b965fcba9b7844d7f5c85fd6229ed2b43fe8ea283b3a26e"
+    },
+    "src/pages/company/CompanyHomePage.tsx": {
+      "before": "8ad1ff9800adec496051a2d18ae7c56853e82faf1008a240f9a7080b4886afd2",
+      "after": "82d07ebf1e3a0962d08186ac146a3fdc4d5bc8348633bc8df601ff5883110876"
+    },
+    "src/pages/company/CompanyIntakePage.tsx": {
+      "before": null,
+      "after": "7472ba058338792e6ee2fdb214242ea309c7c9a749c8ab432773c1c4014ad73a"
+    },
+    "src/pages/company/CostAnalysisPage.tsx": {
+      "before": "79ee142c9038fd100c7366b1a1c30313ef42d5a2551491054d1cc5d5c55ee19b",
+      "after": "f2f46c98febf2df4cf4d80ea4422fe3513ae2f32ab083fb37ba602577be641e6"
+    },
+    "src/pages/company/SketchbizTargetErpPage.tsx": {
+      "before": "8e367fc09c166ccf70daaecc88a3e1558660f8b1973f6754af65193e1fb16fd3",
+      "after": "fcfa42c851349469c16d024fd7c8c5b82f991eede28687c1b6cc0c6d16cd51e8"
+    },
+    "src/pages/payable/CreateInvoiceDialog.tsx": {
+      "before": "cb41131eda238fe1e0b41c78924d7607853455bc18e90e07eeccbbea01ceab91",
+      "after": "e481a478396873bd357f8bb6acae3112ded1ff746a2046374f6e64481abfdba6"
+    }
+  }
+}

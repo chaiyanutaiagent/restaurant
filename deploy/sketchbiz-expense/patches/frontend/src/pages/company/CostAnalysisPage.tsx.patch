@@ -1,0 +1,15 @@
+--- a/src/pages/company/CostAnalysisPage.tsx
++++ b/src/pages/company/CostAnalysisPage.tsx
+@@ -45,10 +45,11 @@
+   const ready = report && online && !query.error && !query.isFetching && !mismatch && !stale;
+   if (!allowed) return <p role="alert">กรุณาเลือกสาขาและใช้สิทธิ์ดูรายงานบัญชี ไม่รองรับบริบทจุดขาย</p>;
+   return <div className="space-y-5" data-testid="cost-analysis">
+-    <header className="flex flex-wrap items-center justify-between gap-3"><h1 className="text-2xl font-bold">ต้นทุนและจุดคุ้มทุน</h1>
++    <header className="flex flex-wrap items-center justify-between gap-3"><h1 className="text-2xl font-bold">กำไร ต้นทุน และจุดคุ้มทุน</h1>
+       <Button variant="outline" disabled={!online || query.isFetching} onClick={() => void query.refetch()}>อัปเดตข้อมูล</Button></header>
+     <div className="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-950">
+       ผลจริงจากรายการที่ลงบัญชีแล้วในบัญชีกลาง เฉพาะบริษัทและสาขาที่เลือก ตามวันที่บัญชี รวมรายการกลับบัญชีหักกลบกัน
++      <br />ค่าแรง ค่าเช่า ค่าน้ำ และค่าไฟ จะลดผลสุทธิเมื่อบันทึกเป็นบัญชีค่าใช้จ่ายของสาขานี้แล้ว การกรอกร่างหรือเลือกหมวดรายจ่ายอย่างเดียวยังไม่หักยอด
+       <br />ไม่ใช่ยอดขายรวมทุกระบบ ไม่รวมรายการที่ยังไม่ส่งเข้าบัญชี หรือค่าใช้จ่ายส่วนกลางที่ยังไม่ปันส่วนมายังสาขา
+       ต้นทุนสูตรอาหารเป็นประมาณการ จึงไม่รวมซ้ำกับต้นทุนขายจริง และไม่ถือว่าต้นทุนขายทั้งหมดเป็นต้นทุนผันแปร
+       <br />ชื่อบัญชีและการจัดประเภทเป็นค่าปัจจุบัน รายงานไม่ใช่งบรับรองหรือจุดคุ้มทุนที่บัญชียืนยันแล้ว

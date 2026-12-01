@@ -1,0 +1,10 @@
+--- a/app/schemas/payable.py
++++ b/app/schemas/payable.py
+@@ -12,6 +12,7 @@
+ 
+ class SupplierInvoiceCreate(BaseSchema):
+     idempotency_key: uuid.UUID | None = None
++    intake_submission_id: uuid.UUID | None = None
+     supplier_id: uuid.UUID
+     branch_id: uuid.UUID
+     po_id: uuid.UUID | None = None

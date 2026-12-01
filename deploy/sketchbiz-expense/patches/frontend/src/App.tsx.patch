@@ -1,0 +1,18 @@
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -141,6 +141,7 @@
+ import CreditSalesPage from "@/pages/company/CreditSalesPage";
+ import DebtAgingPage from "@/pages/company/DebtAgingPage";
+ import CostAnalysisPage from "@/pages/company/CostAnalysisPage";
++import CompanyIntakePage from "@/pages/company/CompanyIntakePage";
+ import RecipeReviewsPage from "@/pages/company/RecipeReviewsPage";
+ import { DOCUMENT_CENTER_PERMISSIONS } from "@/config/businessDocuments";
+ import CompanyPeopleAccessPage from "@/pages/company/CompanyPeopleAccessPage";
+@@ -466,6 +467,7 @@
+               <Route path="/company/settings/line-oa" element={<LineOaPage />} />
+               <Route path="/line-oa/report-settings" element={<LineOaPage />} />
+               <Route path="/company/erp" element={<CompanyErpPage />} />
++              <Route element={<ProtectedRoute permissions={["intake.submit", "intake.admin.review", "intake.accounting.review"]} />}><Route path="/company/intake" element={<CompanyIntakePage />} /></Route>
+               <Route element={<ProtectedRoute permissions={DOCUMENT_CENTER_PERMISSIONS} />}>
+                 <Route path="/company/documents" element={<CompanyDocumentsPage />} />
+                 <Route path="/company/credit-sales" element={<CreditSalesPage />} />

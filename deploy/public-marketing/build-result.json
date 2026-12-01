@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "command": [
+        "npm",
+        "run",
+        "type-check"
+      ],
+      "exit_code": 0,
+      "seconds": 22.36
+    },
+    {
+      "command": [
+        "npm",
+        "run",
+        "build"
+      ],
+      "exit_code": 0,
+      "seconds": 8.71
+    }
+  ],
+  "signup_sha256": "0f77d3ced25b4853037c0b416d65b2c197730e777bce4f280fb78469524eb03b"
+}

@@ -1,0 +1,3 @@
+Baseline: {denylist:[existing platform-workspaces/downloads/.well-known]}
+Release: {denylist:[...(self.location.hostname==="app.foodchainservice.com"?[/^\/(?:\?.*)?$/]:[]),existing platform-workspaces/downloads/.well-known]}
+Algorithm unchanged; precache retains old entries and updates new build files.

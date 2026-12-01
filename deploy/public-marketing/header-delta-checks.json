@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "scope": "Only reviewed header replacement plus new asset namespace/hash integrity; previous 10 checks not rerun.",
+  "checks": [
+    "Header retains exactly two anchor children; login replaces package button",
+    "Hero and step navigation keep package CTA",
+    "HTML exact previous checked bytes after reversing header edit and namespace",
+    "JS/CSS exact previous checked bytes after namespace reversal; SignupPage unchanged",
+    "All current manifest output hashes match"
+  ],
+  "currentAssetPrefix": "/marketing-assets/c78cb2f3dd948d67/",
+  "htmlSha256": "1db697e1dff5eea2d39948dce6b6f7f529209a55b0e96acfcfe6e0958f676fef",
+  "previousEvidence": "new-adapter-checks.json",
+  "visualDelta": "Not rendered; IAB unavailable",
+  "command": "node candidates/public-marketing-web-20261201/check-header-delta.mjs"
+}

@@ -1,0 +1,48 @@
+{
+  "status": "PASS",
+  "scope": "new release wiring only",
+  "requests": [
+    {
+      "host": "app.foodchainservice.com",
+      "path": "/",
+      "sha256": "1db697e1dff5eea2d39948dce6b6f7f529209a55b0e96acfcfe6e0958f676fef"
+    },
+    {
+      "host": "app.foodchainservice.com",
+      "path": "/?campaign=launch",
+      "sha256": "1db697e1dff5eea2d39948dce6b6f7f529209a55b0e96acfcfe6e0958f676fef"
+    },
+    {
+      "host": "sketchbiz.foodchainservice.com",
+      "path": "/",
+      "sha256": "345783f4291b23473c596a08bd9d712bb75b1753dd7086cdb8c3d57b72bcf690"
+    },
+    {
+      "host": "theloft.foodchainservice.com",
+      "path": "/?x=1",
+      "sha256": "345783f4291b23473c596a08bd9d712bb75b1753dd7086cdb8c3d57b72bcf690"
+    },
+    {
+      "host": "app.foodchainservice.com",
+      "path": "/signup?plan=fcs-free",
+      "sha256": "345783f4291b23473c596a08bd9d712bb75b1753dd7086cdb8c3d57b72bcf690"
+    },
+    {
+      "host": "sketchbiz.foodchainservice.com",
+      "path": "/signup?plan=fcs-free",
+      "sha256": "345783f4291b23473c596a08bd9d712bb75b1753dd7086cdb8c3d57b72bcf690"
+    },
+    {
+      "host": "app.foodchainservice.com",
+      "path": "/platform-workspaces.html",
+      "sha256": "345783f4291b23473c596a08bd9d712bb75b1753dd7086cdb8c3d57b72bcf690"
+    },
+    {
+      "host": "app.foodchainservice.com",
+      "path": "/api/v1/fallback-probe",
+      "sha256": "345783f4291b23473c596a08bd9d712bb75b1753dd7086cdb8c3d57b72bcf690"
+    }
+  ],
+  "marketing_assets": "all hash matched; tenant namespace denied",
+  "worker": "PASS new central-root worker boundary; tenant and existing exclusions/API policy preserved"
+}

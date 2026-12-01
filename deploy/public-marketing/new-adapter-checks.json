@@ -1,0 +1,60 @@
+{
+  "status": "PASS",
+  "groups": 10,
+  "checks": [
+    {
+      "name": "No fake signup or client network/storage in landing",
+      "status": "PASS"
+    },
+    {
+      "name": "Every external navigation is a fixed central login/signup link",
+      "status": "PASS"
+    },
+    {
+      "name": "Namespaced assets exist; bytes/hash match original assets and CSS",
+      "status": "PASS"
+    },
+    {
+      "name": "Original Preview and shared SignupPage remain byte-identical",
+      "status": "PASS"
+    },
+    {
+      "name": "Generated marketing JavaScript parses",
+      "status": "PASS"
+    },
+    {
+      "name": "Three valid central plan links select exact server plans, never submit",
+      "status": "PASS"
+    },
+    {
+      "name": "Unknown/empty/duplicate/unavailable/unpriced requests fail closed without default",
+      "status": "PASS"
+    },
+    {
+      "name": "Explicit user choice can recover from an invalid link using available plan only",
+      "status": "PASS"
+    },
+    {
+      "name": "Tenant/untrusted/local hosts ignore query; no-query behavior matches baseline",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual SignupPage wires query helper; existing submit/auth guards remain unchanged",
+      "status": "PASS"
+    }
+  ],
+  "sourceHashes": {
+    "test": "78adfb970e8a5aa877abe9a1edac070fe846ba06545936b2bacee5fd3374eb87",
+    "signup": "0f77d3ced25b4853037c0b416d65b2c197730e777bce4f280fb78469524eb03b",
+    "marketingJs": "6282846051af129137683b1f2abe19a9fc28d2deadc54ee6f79d1fd6a87d1aad",
+    "html": "b5657942c76beb175c70c880cbd75ffdaf0bd504e6266810eae2696b5e04410e",
+    "css": "1c727c95c46497c6eacfc16a10a8a5b705d65bc8b2c307474f2258d61c16b75b"
+  },
+  "limits": [
+    "No browser/rendered validation (IAB unavailable)",
+    "TypeScript transpile/parse only; no whole-project typecheck/build",
+    "No registration or API calls",
+    "No financial or legacy suite rerun",
+    "No deployment"
+  ]
+}

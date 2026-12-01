@@ -1,0 +1,47 @@
+--- a/frontend/src/pages/auth/SignupPage.tsx
++++ b/frontend/src/pages/auth/SignupPage.tsx
+@@ -1,7 +1,7 @@
+ import axios from 'axios';
+ import { useEffect, useRef, useState } from 'react';
+ import { useQuery } from '@tanstack/react-query';
+-import { Link, useNavigate } from 'react-router-dom';
++import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+ import { useAuthStore } from '@/stores/auth.store';
+ import { membershipApi } from '@/lib/api';
+ import { Button } from '@/components/ui/button';
+@@ -9,13 +9,26 @@
+ import PackageCards, { posLabels, type PackagePos } from '@/components/billing/PackageCards';
+ 
+ const fields = {company_name:'ชื่อบริษัทภาษาไทย', company_name_en:'ชื่อบริษัทภาษาอังกฤษ', owner_display_name:'ชื่อเจ้าของ', owner_email:'อีเมล', username:'ชื่อผู้ใช้', phone:'โทรศัพท์', line_id:'Line ID'};
++export function signupPlanQuery(searchParams: URLSearchParams, hostname: string): string[] {
++  return hostname === 'app.foodchainservice.com' ? searchParams.getAll('plan') : [];
++}
++
++export function selectSignupPlanCode(plans: {code:string;unit_amount_satang:number|null}[] | undefined, requested: string[], chosen: string): string {
++  if (!requested.length) return chosen || (plans?.length === 1 ? plans[0].code : '');
++  // Only server-returned, priced plans are selectable. A bad link never falls back.
++  const code = chosen || (requested.length === 1 ? requested[0] : '');
++  return plans?.find(plan => plan.code === code && plan.unit_amount_satang !== null)?.code ?? '';
++}
++
+ export default function SignupPage(): JSX.Element {
+   const navigate=useNavigate();
++  const [searchParams]=useSearchParams();
++  const requestedPlans=signupPlanQuery(searchParams, window.location.hostname);
+   const options = useQuery({queryKey:['public','signup-options'], queryFn:async()=>(await membershipApi.signupOptions()).data.data, retry:false});
+   const [form,setForm] = useState({company_name:'',company_name_en:'',owner_display_name:'',owner_email:'',username:'',phone:'',line_id:'',business_slug:'',password:''});
+   const [planCode,setPlanCode] = useState(''), [accepted,setAccepted] = useState(false);
+   const [posType,setPosType] = useState<PackagePos | ''>('');
+-  const selectedCode = planCode || (options.data?.plans.length === 1 ? options.data.plans[0].code : '');
++  const selectedCode = selectSignupPlanCode(options.data?.plans, requestedPlans, planCode);
+   const selectedPlan = options.data?.plans.find(plan => plan.code === selectedCode);
+   const [busy,setBusy] = useState(false), [error,setError] = useState('');
+   const [urlEdited,setUrlEdited] = useState(false), [urlState,setUrlState] = useState('');
+@@ -63,6 +76,7 @@
+     <nav className="flex gap-5 text-sm"><span className="font-semibold">สมัครใช้งาน</span><Link to="/login" className="text-blue-700">เข้าสู่ระบบ</Link></nav>
+     <header className="py-4 text-center"><p className="text-sm font-medium text-blue-700">Foodchainservice · POS + ระบบจัดการธุรกิจ</p><h1 className="mt-2 text-3xl font-semibold">เลือกแพ็กเกจที่เหมาะกับร้านคุณ</h1><p className="mt-2 text-sm text-slate-500">เลือกแพ็กเกจ แล้วกรอกข้อมูลบริษัทและบัญชีเจ้าของด้านล่าง</p></header>
+     {options.isPending?<p>กำลังอ่านข้อมูลสมัคร…</p>:options.error?<div role="alert">อ่านข้อมูลสมัครไม่สำเร็จ <Button onClick={()=>void options.refetch()}>ลองอีกครั้ง</Button></div>:!options.data?.enabled?<p>ยังไม่เปิดสมัครออนไลน์</p>:receipt?<section className="space-y-4 rounded-xl bg-emerald-50 p-5"><h2 className="font-semibold">สร้างบริษัทแล้ว</h2><p>{receipt.message}</p><p>ชื่อ URL: {receipt.business_slug}</p><Link className="text-blue-700" to={`/${encodeURIComponent(receipt.business_slug)}/login`}>เข้าสู่ระบบบริษัท</Link></section>:<form onSubmit={submit} className="space-y-4"><fieldset disabled={busy} className="space-y-4">
++      {!!requestedPlans.length && !planCode && !selectedCode && <p role="alert" className="text-sm text-red-700">แพ็กเกจในลิงก์นี้ไม่เปิดรับสมัคร กรุณาเลือกแพ็กเกจที่มีอยู่ด้านล่าง</p>}
+       <PackageCards plans={options.data.plans} selected={selectedCode} disabled={busy} onSelect={code=>{setPlanCode(code);setPosType('');setError('');}} />
+       <div className="mx-auto max-w-xl space-y-4 pt-5">
+       {selectedPlan?.plan_type === 'free' && <fieldset className="space-y-2 rounded-xl border border-blue-200 p-4"><legend className="px-1 text-sm font-medium">เลือก POS 1 ประเภท</legend>{(Object.entries(posLabels) as [PackagePos,string][]).filter(([key])=>selectedPlan.feature_flags[key]).map(([key,label])=><label key={key} className="flex min-h-11 items-center gap-3"><input type="radio" name="package-pos" required value={key} checked={posType===key} onChange={()=>setPosType(key)} />{label}</label>)}</fieldset>}

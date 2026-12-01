@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "status": "LOCAL_CANDIDATE_NOT_DEPLOYED",
+  "centralOrigin": "https://app.foodchainservice.com",
+  "landingFile": "dist/marketing/index.html",
+  "exactLandingRoute": "/",
+  "assetPrefix": "/marketing-assets/c78cb2f3dd948d67/",
+  "previewSourceHashes": {
+    "index.html": "f4647c0a9aa64875d04fe83b674858547fb27fdf1fe0c849e38e13a3b8d3f760",
+    "app.js": "84934216a8e0127bf4b7e6bac1646741b3d3a55f2e569dac5b79402bdc69381a",
+    "style.css": "779aa3558d8415b942c6c44d42785a6f1b1f062b1e9c50221f82b6ad2c7d9026",
+    "review.json": "523fbb0ad8b1eb3bb4a869f23ea184cf8ecbba1a0beff1326b1ebdec802b7459"
+  },
+  "assetSourceHashes": {
+    "NotoSansThai.ttf": "5a1c559bb539583c8a1fd99d1c5b9491e5e14478c9cd2bd0970d5c3096cc9ef8",
+    "OFL-NotoSansThai.txt": "96ac951c8caddd87d8a66fe0d02342127696131d3e935ce4a936dc68cf032e33",
+    "restaurant.jpg": "5db948ba9824557ea6bf3ce3667c855b6f83112317f68eb7b3d2e7f2f3c2b4e3",
+    "retail.jpg": "c684f779d1670480185c25a34856e7295bb1d7b1a60ffd4890e4621ce0179c07",
+    "takeaway.jpg": "ca89b2c2f386a076c87269d8f0d5a59ee0cf23415b41b00a93bad16e668bff36"
+  },
+  "signupBaselineSha256": "8dff2b0bef6a800bf36652a71d9bb5a1f47f8c230fc147931cfeaa8bf4b4ea00",
+  "generatedFiles": {
+    "dist/marketing/index.html": {
+      "sha256": "1db697e1dff5eea2d39948dce6b6f7f529209a55b0e96acfcfe6e0958f676fef",
+      "bytes": 42927
+    },
+    "dist/marketing-assets/c78cb2f3dd948d67/app.js": {
+      "sha256": "c31913425dc53293210105c860693f8279773782c43493f1a49932a8306458fa",
+      "bytes": 19490
+    },
+    "dist/marketing-assets/c78cb2f3dd948d67/style.css": {
+      "sha256": "2997cb0c8023d98cf817bd8579108da06b582fff1570ccb7ee3949dae6a7c432",
+      "bytes": 47329
+    },
+    "dist/marketing-assets/c78cb2f3dd948d67/assets/NotoSansThai.ttf": {
+      "sha256": "5a1c559bb539583c8a1fd99d1c5b9491e5e14478c9cd2bd0970d5c3096cc9ef8",
+      "bytes": 218652
+    },
+    "dist/marketing-assets/c78cb2f3dd948d67/assets/OFL-NotoSansThai.txt": {
+      "sha256": "96ac951c8caddd87d8a66fe0d02342127696131d3e935ce4a936dc68cf032e33",
+      "bytes": 4379
+    },
+    "dist/marketing-assets/c78cb2f3dd948d67/assets/restaurant.jpg": {
+      "sha256": "5db948ba9824557ea6bf3ce3667c855b6f83112317f68eb7b3d2e7f2f3c2b4e3",
+      "bytes": 48674
+    },
+    "dist/marketing-assets/c78cb2f3dd948d67/assets/retail.jpg": {
+      "sha256": "c684f779d1670480185c25a34856e7295bb1d7b1a60ffd4890e4621ce0179c07",
+      "bytes": 46218
+    },
+    "dist/marketing-assets/c78cb2f3dd948d67/assets/takeaway.jpg": {
+      "sha256": "ca89b2c2f386a076c87269d8f0d5a59ee0cf23415b41b00a93bad16e668bff36",
+      "bytes": 38559
+    },
+    "signup/frontend/src/pages/auth/SignupPage.tsx": {
+      "sha256": "0f77d3ced25b4853037c0b416d65b2c197730e777bce4f280fb78469524eb03b",
+      "bytes": 11558
+    },
+    "signup/signup-plan-query.patch": {
+      "sha256": "e51d10d3c92aff55bd8ab67b2106f61cc9bd906feeb5afec2f4776a99ab68018",
+      "bytes": 5492
+    }
+  },
+  "preserved": "Original Preview untouched; original marketing sections, CSS layout and illustration code reused except asset namespace; signup API/auth/consent/session/approval logic retained.",
+  "changed": "Removed Preview banner, mock form/success/simulation logic; added fixed central login/signup links; package links carry real plan codes; invalid/unavailable query does not select a fallback.",
+  "notRun": [
+    "Browser visual delta review (IAB unavailable)",
+    "Real registration/email/payment",
+    "Full suite",
+    "Production/UAT deployment"
+  ],
+  "reuseEvidence": "previews/foodchainservice-signup/review.json: blue palette, Why/How/What, responsive marketing illustration checks only; mock signup checks do not apply."
+}

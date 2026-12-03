@@ -1,0 +1,11 @@
+{
+  "status": "PACKAGED_NOT_DEPLOYED",
+  "tested_source_manifest_sha256": "f5ea7cfb48d5eb22bc1f021c71a9f59dc050443cd4a5b42f53d8cd4426d7b125",
+  "sketchbiz_manifest_sha256": "44d93928a6ac93e0624cd96b957ba0ce5058803a223a61184a150846e41a38d4",
+  "public_manifest_sha256": "73a98e547dbb3e20d64933fc62310487f58b57b543739b5607ad955a1e3954fa",
+  "new_business_tests": 0,
+  "application_source_changes_after_tests": 0,
+  "generated_runtime_entry_matches_operator_index": true,
+  "worker_algorithm_unchanged": true,
+  "nginx_unchanged": true
+}

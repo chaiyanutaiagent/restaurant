@@ -1,0 +1,37 @@
+{
+  "status": "LOCAL_FIVE_FIXES_IMPLEMENTED_TARGETED_CHECKS_PASS_NOT_DEPLOYED",
+  "date": "2026-12-02",
+  "application_files": {"backend": 4, "owner": 2, "operator": 2, "public": 1},
+  "implemented": [
+    "Sketchbiz employee leave-balance read no longer calls implicit initialization; existing explicit initialize command and permissions unchanged",
+    "Sketchbiz recipe cost estimate accepts current fully/partially received PO states only for actually received lines; unit conversion preserved; missing/unverified zero fallback is labelled missing and omitted from product recipe cost/margin read projection",
+    "Central app /signup uses existing package form directly with plan query/hash preserved; other hosts retain original selector; no registration policy/package activation changed",
+    "Sketchbiz company main exposes existing branch selector for ERP and existing HR route, gated by existing ERP entitlement/setup state/permissions",
+    "Owner/operator qualified Sketchbiz accounting read screen hides unsupported create-account/manual-journal/reversal controls and guards their mutation callbacks without enabling APIs or grants"
+  ],
+  "verification": {
+    "backend": "evidence-first/backend-result.json: 4 new-only groups PASS, first execution",
+    "database": "Real disposable PostgreSQL on network none/no exposed ports; synthetic fixtures only; resources removed. HR read executed in READ ONLY transaction and committed around it; missing balance remained absent",
+    "frontend": "frontend-evidence/result.json: 8 new-only groups PASS, first execution, including 3 changed-file-only TypeScript groups and actual TSX/render-expression checks",
+    "old_suites_rerun": false,
+    "limits": "Service/SQL checks are not normal login/HTTP proof. Entry policy and UI ports are synthetic. No new IAB visual/integration check while prior manual authentication takeover remains pending. No full frontend build or release composition validation in this local task."
+  },
+  "unchanged": [
+    "Original dirty source/index and all previous evidence candidates",
+    "Existing payroll, leave initialization, sale/stock/accounting posting engines and stored balances",
+    "Schema, permission catalogue, grants, registration policy and actual users/employees",
+    "The Loft, APK and original 105 cancellation"
+  ],
+  "excluded_not_fixed": [
+    "Finance documents/debt-aging/receivable dead-link root cause and native route availability",
+    "Public root landing redirects to login: cache/routing/serving cause remains unproven",
+    "Remaining seven-part audit gaps, DMK readiness or new modules/adapters"
+  ],
+  "deployed": {"uat": false, "production": false},
+  "activated": false,
+  "production_contacts": "None in this implementation turn",
+  "git_commit_push": false,
+  "artifacts": ["application.diff", "source-manifest.json", "evidence-first/manifest.json", "evidence-first/backend-result.json", "frontend-evidence/result.json"],
+  "release_boundary": "This is a scoped candidate against recorded deployed baselines, not a replacement for the dirty repository or a claim of current Production readiness. A future authorized release must preserve these exact tested deltas and verify current target drift; do not rerun passed groups merely for reassurance.",
+  "no_further_work_started": true
+}

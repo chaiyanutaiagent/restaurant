@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "passed": [
+    "owner_changed_source_typecheck_only",
+    "operator_changed_source_typecheck_only",
+    "public_changed_source_typecheck_only",
+    "owner_accounting_actual_TSX_controls_and_mutation_guards_other_identity_preserved",
+    "owner_actual_recipe_cost_render_expression_unknown_and_confirmed_zero",
+    "operator_accounting_actual_TSX_controls_and_mutation_guards_other_identity_preserved",
+    "operator_actual_recipe_cost_render_expression_unknown_and_confirmed_zero",
+    "public_signup_existing_form_preserves_plan_query_and_other_hosts"
+  ],
+  "limits": "Changed-file semantic checks and actual TSX/expression rendering with synthetic ports; not IAB visual or live API proof",
+  "old_suites_repeated": false
+}

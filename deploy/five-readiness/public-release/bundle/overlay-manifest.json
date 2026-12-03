@@ -1,0 +1,17 @@
+{
+  "base_image": "sha256:c796618f12607afb79af06ddf64fc3eec019e3221fa1d1166244fbc05798b71d",
+  "base_sw": "07d4c8769966b1002b67885a28f3aa43786bb70f28771d074ed7dd8b6912520a",
+  "base_nginx": "2f98701834ad4dff7e43ed98b22b47e6e7aa90ed217146c4818039bd8a8f904c",
+  "files": {
+    "default.conf": "2f98701834ad4dff7e43ed98b22b47e6e7aa90ed217146c4818039bd8a8f904c",
+    "html/assets/index-DLx2FsIW.css": "f5906bb91452c789934419b6a4b77b15e25ad62ce14409a2659e9d1fa220c6c1",
+    "html/assets/index-DmmUb2cu.js": "af09544631ae5ce1ae1cce3c927a14350c5774b9604351ada868f119ca079c8b",
+    "html/assets/vendor-CLKBbd1z.js": "4a7d4d14db2069f2dbf8b47f4b73a7bebfdc92e7bbe361e1b8ecfcb4731ae9ae",
+    "html/assets/vendor-charts-EtuH5XyV.js": "deb8a736f2bb2fc10a21af3e102dca93e17f925d07d060dea919cb07e4f81343",
+    "html/assets/vendor-data-eT5VYhOC.js": "2c3c3d22bbca507bbafcbd7aed8755f7af7ea751d155f957b1c5837bff79738c",
+    "html/assets/vendor-icons-B-R5yav1.js": "d5d9d0b910c82288336a56d719c1ed9446d2abd732764b10c27a6a6feaf98ed9",
+    "html/index.html": "8b2102300c39d7c9ea73b5eaf3badf05495d4884d3de73031e45e4ab3e895d5a",
+    "html/manifest.webmanifest": "424638f812b3c57b68721b7643dc577d498c114f392d47179f9a99939bedad07",
+    "html/sw.js": "a1295c964b109cc1cf6f8d123cd54bc99374c421cfba60960c9476776f3fd56a"
+  }
+}

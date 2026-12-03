@@ -1,0 +1,480 @@
+diff --git a/candidates/sketchbiz-station-kitchen-20261202/assembled/backend/app/services/hr_service.py b/candidates/sketchbiz-five-readiness-fixes-20261202/backend/app/services/hr_service.py
+index 2fb6c677..5f8df98a 100644
+--- a/candidates/sketchbiz-station-kitchen-20261202/assembled/backend/app/services/hr_service.py
++++ b/candidates/sketchbiz-five-readiness-fixes-20261202/backend/app/services/hr_service.py
+@@ -872,16 +872,20 @@ class HRService:
+ 
+     async def get_employee_leave_balances(self, employee_id: uuid.UUID, company_id: uuid.UUID, year: int) -> list[LeaveBalance]:
+         employee = await self.get_employee(employee_id, company_id)
+-        leave_types = await self.list_leave_types(company_id)
+-        created = False
+-        for leave_type in leave_types:
+-            if not leave_type.is_active:
+-                continue
+-            balance = await self._ensure_leave_balance(company_id, employee, leave_type, year)
+-            self._hydrate_leave_balance(balance)
+-            created = created or balance in self.db.new
+-        if created:
+-            await self.db.commit()
++        # Sketchbiz GET must not initialize balances. Keep the existing explicit
++        # initialize command (and its edit permission) as the only setup action.
++        from app.services.hr_access import applies
++        if not applies(company_id):
++            leave_types = await self.list_leave_types(company_id)
++            created = False
++            for leave_type in leave_types:
++                if not leave_type.is_active:
++                    continue
++                balance = await self._ensure_leave_balance(company_id, employee, leave_type, year)
++                self._hydrate_leave_balance(balance)
++                created = created or balance in self.db.new
++            if created:
++                await self.db.commit()
+         rows = (
+             await self.db.scalars(
+                 select(LeaveBalance)
+
+diff --git a/candidates/sketchbiz-station-kitchen-20261202/assembled/backend/app/services/recipe_service.py b/candidates/sketchbiz-five-readiness-fixes-20261202/backend/app/services/recipe_service.py
+index 42c6e870..0cd76186 100644
+--- a/candidates/sketchbiz-station-kitchen-20261202/assembled/backend/app/services/recipe_service.py
++++ b/candidates/sketchbiz-five-readiness-fixes-20261202/backend/app/services/recipe_service.py
+@@ -152,6 +152,12 @@ class RecipeService:
+         if product is None or product.unit is None or not product.unit.code.strip():
+             raise ValueError("ไม่พบวัตถุดิบหรือหน่วยสต็อกสำหรับคำนวณต้นทุน")
+         stock_unit = product.unit.code
++        sketchbiz = str(company_id) == "1b8a1818-44d6-4d5f-9d22-e5e17b23c081"
++        received_filter = (
++            and_(PurchaseOrder.status.in_(("received", "fully_received", "partially_received")),
++                 PurchaseOrderItem.qty_received > 0)
++            if sketchbiz else PurchaseOrder.status == "received"
++        )
+         row = (
+             await self.db.execute(
+                 select(
+@@ -163,7 +169,7 @@ class RecipeService:
+             .where(
+                 PurchaseOrderItem.company_id == company_id,
+                 PurchaseOrderItem.product_id == ingredient_id,
+-                PurchaseOrder.status == "received",
++                received_filter,
+             )
+             .order_by(desc(PurchaseOrder.created_at))
+             .limit(1)
+@@ -185,7 +191,9 @@ class RecipeService:
+             )
+         return UnitCostEvidence(
+             unit_cost=Decimal(str(product.cost_price or 0)),
+-            source="product_cost_fallback",
++            source=("missing_cost_basis" if sketchbiz and
++                    (product.cost_price is None or Decimal(str(product.cost_price)) <= 0)
++                    else "product_cost_fallback"),
+             source_reference=product.sku,
+             cost_unit=stock_unit,
+             source_cost_unit=stock_unit,
+
+diff --git a/candidates/sketchbiz-station-kitchen-20261202/assembled/backend/app/services/customer_entry.py b/candidates/sketchbiz-five-readiness-fixes-20261202/backend/app/services/customer_entry.py
+index 0208bc90..68b01f2d 100644
+--- a/candidates/sketchbiz-station-kitchen-20261202/assembled/backend/app/services/customer_entry.py
++++ b/candidates/sketchbiz-five-readiness-fixes-20261202/backend/app/services/customer_entry.py
+@@ -67,6 +67,7 @@ async def entry_read(db,current):
+     from app.services.company_module_access_service import CompanyModuleAccessService
+     modules=await CompanyModuleAccessService(db).list_for_company(current.company_id,permissions=current.permissions)
+     kitchen=next((row for row in modules if row.module_key=='central_kitchen'),None)
++    erp=next((row for row in modules if row.module_key=='erp'),None)
+     permissions=set(current.permissions)
+     can=lambda *codes:'*' in permissions or bool(permissions.intersection(codes))
+     return {'company_id':company.id,'company_name':company.name,'setup_only':state=='setup',
+@@ -74,5 +75,8 @@ async def entry_read(db,current):
+         'menus':[
+             {'key':'company','label':'ข้อมูลบริษัท','route':'/company/profile','available':can('system.company.view','system.company.edit')},
+             {'key':'pos','label':'POS','route':'/company/organization?tab=brands&mode=pos','available':can('system.branch.view')},
++            *([{'key':'erp','label':'ERP · เลือกร้าน','route':'/branches','available':state!='setup' and bool(erp and erp.effective_access) and can('system.branch.view')},
++               {'key':'hr','label':'ฝ่ายบุคคล / HR','route':'/hr','available':state!='setup' and bool(erp and erp.effective_access) and can('hr.employee.view')}]
++              if str(company.id)=='1b8a1818-44d6-4d5f-9d22-e5e17b23c081' else []),
+             {'key':'kitchen','label':'ครัวกลาง','route':'/company-kitchen','available':state!='setup' and bool(kitchen and kitchen.effective_access) and can('company.kitchen.view','company.kitchen.manage','system.company.edit')},
+         ]}
+
+diff --git a/candidates/sketchbiz-station-kitchen-20261202/assembled/backend/app/sketchbiz_product/recipes.py b/candidates/sketchbiz-five-readiness-fixes-20261202/backend/app/sketchbiz_product/recipes.py
+index 7e658981..9283b04f 100644
+--- a/candidates/sketchbiz-station-kitchen-20261202/assembled/backend/app/sketchbiz_product/recipes.py
++++ b/candidates/sketchbiz-five-readiness-fixes-20261202/backend/app/sketchbiz_product/recipes.py
+@@ -73,6 +73,24 @@ async def binding(ctx):
+     ctx.require('takeaway.production.manage' if b.business_type=='takeaway' else 'fb.recipe.manage')
+     return b
+ 
++def recipe_cost_projection(calculated):
++    """Read projection only; unknown estimate is not a confirmed zero cost."""
++    value = calculated.model_dump(mode='json')
++    missing = not calculated.ingredients or any(
++        item.cost_source == 'missing_cost_basis' for item in calculated.ingredients)
++    value['cost_state'] = ('missing_cost_basis' if missing else
++        'received_basis' if all(item.cost_source == 'received_purchase_order'
++                                for item in calculated.ingredients)
++        else 'estimate_with_native_fallback')
++    if missing:
++        for key in ('total_cost', 'cost_per_yield', 'gross_margin_pct'):
++            value[key] = None
++        for item in value['ingredients']:
++            if item.get('cost_source') == 'missing_cost_basis':
++                item['latest_unit_cost'] = item['cost_per_recipe'] = None
++    return value
++
++
+ async def listing(ctx,page=1,limit=50):
+     b=await binding(ctx);t=b.business_type=='takeaway';R=TakeawayRecipe if t else Recipe
+     conditions=[R.company_id==ctx.current.company_id,R.brand_id==ctx.current.brand_id,or_(R.branch_id==ctx.current.branch_id,R.branch_id.is_(None))]
+@@ -93,9 +111,8 @@ async def listing(ctx,page=1,limit=50):
+             for r in rows:
+                 enriched=await svc.get_recipe(r.id,ctx.current.company_id)
+                 calculated=await svc._enrich_recipe(enriched,ctx.current.company_id)
+-                value=calculated.model_dump(mode='json')
++                value=recipe_cost_projection(calculated)
+                 value['recipe_scope']='brand' if r.branch_id is None else 'branch'
+-                value['cost_state']='received_basis' if calculated.ingredients and all(i.cost_source=='received_purchase_order' for i in calculated.ingredients) else 'estimate_with_native_fallback'
+                 data.append(value)
+     return {'data':data,'page':page,'limit':limit,'total':total,'has_more':page*limit<total,'source':b.key,
+             'basis':'Native recipe versions; no production or price changes are performed by reading'}
+@@ -153,7 +170,7 @@ async def create_version(ctx,command,cancel=False):
+                 svc=CandidateRecipeService(db)
+                 row,updates=await svc.create_recipe(ctx.current.company_id,p,ctx.current.user_id)
+                 enriched=await svc._enrich_recipe(row,ctx.current.company_id,updates)
+-                result={'recipe':enriched.model_dump(mode='json'),'inventory_updates':[u.model_dump(mode='json') for u in updates],
++                result={'recipe':recipe_cost_projection(enriched),'inventory_updates':[u.model_dump(mode='json') for u in updates],
+                         'historical_rows_updated':False}
+             await record(db,ctx,'recipe.version.create',row.id,None,{'version':latest+1,'product_id':str(p.product_id)})
+             return result
+
+diff --git a/candidates/sketchbiz-station-kitchen-20261202/assembled/frontend/src/sketchbiz-product/RecipesPage.tsx b/candidates/sketchbiz-five-readiness-fixes-20261202/owner/src/sketchbiz-product/RecipesPage.tsx
+index 9615845b..854ee328 100644
+--- a/candidates/sketchbiz-station-kitchen-20261202/assembled/frontend/src/sketchbiz-product/RecipesPage.tsx
++++ b/candidates/sketchbiz-five-readiness-fixes-20261202/owner/src/sketchbiz-product/RecipesPage.tsx
+@@ -6,7 +6,7 @@ import api from '@/lib/api';
+ import {useAuthStore} from '@/stores/auth.store';
+ import {CatalogPicker} from './CatalogPicker';
+ import type {CatalogItem} from './api';
+-type Recipe={id:string;product_id:string;name:string;version_no:number;yield_qty:string;yield_unit:string;loss_percent:string;ingredients:{ingredient_id:string;ingredient_name?:string;quantity:string;unit:string}[];cost_per_yield?:string;cost_state?:string};
++type Recipe={id:string;product_id:string;name:string;version_no:number;yield_qty:string;yield_unit:string;loss_percent:string;ingredients:{ingredient_id:string;ingredient_name?:string;quantity:string;unit:string}[];cost_per_yield?:string|null;cost_state?:string};
+ type Line={id:string;name:string;quantity:string;unit:string};
+ export function RecipesPage(){
+  const auth=useAuthStore(),identity=JSON.stringify([auth.companyId,auth.brandId,auth.branchId,auth.user?.id,auth.businessType,auth.targetDatabase,auth.stationKey]);
+@@ -18,7 +18,7 @@ export function RecipesPage(){
+  const recovery=useRecipeAppendRecovery(recoveryIdentity===identity?recoverySource:'',identity,()=>{setCreating(false);setRevision(v=>v+1);});
+  const[data,setData]=useState<Recipe[]>([]),[page,setPage]=useState(1),[more,setMore]=useState(false),[error,setError]=useState(''),[revision,setRevision]=useState(0),[creating,setCreating]=useState(false);
+  useEffect(()=>{const c=new AbortController();setData([]);setSource('');setLoadedIdentity('');api.get<{data:Recipe[];has_more:boolean;source:string}>('/sketchbiz/product/recipes',{params:{page},signal:c.signal}).then(r=>{if(!c.signal.aborted&&governanceIdentity()===identity){setSource(r.data.source);setLoadedIdentity(identity);setData(r.data.data);setMore(r.data.has_more);setError('');}}).catch(()=>{if(!c.signal.aborted)setError('อ่านสูตรไม่สำเร็จ ตรวจสิทธิ์และความพร้อมของร้าน');});return()=>c.abort();},[page,revision,identity]);
+- return <><button disabled={recovery.busy} onClick={()=>setContextRevision(v=>v+1)}>อ่านบริบทคำขอสูตรใหม่</button><RecipeAppendRecoveryPanel recovery={recovery}/><ProductionPanel/>{governance&&source&&loadedIdentity===identity&&<><button onClick={()=>setGovernance(undefined)}>ปิดหลักฐานสูตร</button><RecipeGovernancePanel key={identity+governance} recipeId={governance} identity={identity} source={source}/></>}<h2>สูตรอาหารและการผลิต</h2><button disabled={recovery.pending||recovery.busy||!source||loadedIdentity!==identity||recoverySource!==source} onClick={()=>setCreating(v=>!v)}>{creating?'ปิดฟอร์ม':'เพิ่มสูตร / สร้างเวอร์ชันใหม่'}</button><p role="alert">{error}</p>{creating&&loadedIdentity===identity&&source===recoverySource&&<RecipeEditor key={identity+source} recovery={recovery} identity={identity}/> }<div className="sbp-metrics">{(loadedIdentity===identity?data:[]).map(r=><article key={r.id}><h3>{r.name} · รุ่น {r.version_no}</h3><button onClick={()=>setGovernance(r.id)}>ตรวจการอนุมัติ / เผยแพร่สูตร</button><p>ผลได้ {r.yield_qty} {r.yield_unit} · สูญเสีย {r.loss_percent}%</p>{r.cost_per_yield!==undefined&&<p>{r.cost_state==='received_basis'?'ต้นทุนตามรับซื้อ':'ต้นทุนประมาณการ'} / ผลได้: {r.cost_per_yield}</p>}<ul>{r.ingredients.map(i=><li key={i.ingredient_id}>{i.ingredient_name??'วัตถุดิบ'} · {i.quantity} {i.unit}</li>)}</ul></article>)}</div><button disabled={page===1} onClick={()=>setPage(p=>p-1)}>ก่อนหน้า</button><button disabled={!more} onClick={()=>setPage(p=>p+1)}>ถัดไป</button></>;
++ return <><button disabled={recovery.busy} onClick={()=>setContextRevision(v=>v+1)}>อ่านบริบทคำขอสูตรใหม่</button><RecipeAppendRecoveryPanel recovery={recovery}/><ProductionPanel/>{governance&&source&&loadedIdentity===identity&&<><button onClick={()=>setGovernance(undefined)}>ปิดหลักฐานสูตร</button><RecipeGovernancePanel key={identity+governance} recipeId={governance} identity={identity} source={source}/></>}<h2>สูตรอาหารและการผลิต</h2><button disabled={recovery.pending||recovery.busy||!source||loadedIdentity!==identity||recoverySource!==source} onClick={()=>setCreating(v=>!v)}>{creating?'ปิดฟอร์ม':'เพิ่มสูตร / สร้างเวอร์ชันใหม่'}</button><p role="alert">{error}</p>{creating&&loadedIdentity===identity&&source===recoverySource&&<RecipeEditor key={identity+source} recovery={recovery} identity={identity}/> }<div className="sbp-metrics">{(loadedIdentity===identity?data:[]).map(r=><article key={r.id}><h3>{r.name} · รุ่น {r.version_no}</h3><button onClick={()=>setGovernance(r.id)}>ตรวจการอนุมัติ / เผยแพร่สูตร</button><p>ผลได้ {r.yield_qty} {r.yield_unit} · สูญเสีย {r.loss_percent}%</p>{r.cost_state==='missing_cost_basis'?<p>ยังไม่มีต้นทุนยืนยันครบทุกวัตถุดิบ จึงยังไม่แสดงต้นทุนรวม</p>:r.cost_per_yield!=null&&<p>{r.cost_state==='received_basis'?'ต้นทุนตามรับซื้อ':'ต้นทุนประมาณการ'} / ผลได้: {r.cost_per_yield}</p>}<ul>{r.ingredients.map(i=><li key={i.ingredient_id}>{i.ingredient_name??'วัตถุดิบ'} · {i.quantity} {i.unit}</li>)}</ul></article>)}</div><button disabled={page===1} onClick={()=>setPage(p=>p-1)}>ก่อนหน้า</button><button disabled={!more} onClick={()=>setPage(p=>p+1)}>ถัดไป</button></>;
+ }
+ function RecipeEditor({recovery,identity}:{recovery:ReturnType<typeof useRecipeAppendRecovery>;identity:string}){
+  const brand=useAuthStore(s=>s.brandId),branch=useAuthStore(s=>s.branchId);
+
+diff --git a/candidates/sketchbiz-station-kitchen-20261202/assembled/frontend/src/pages/accounting/AccountingPage.tsx b/candidates/sketchbiz-five-readiness-fixes-20261202/owner/src/pages/accounting/AccountingPage.tsx
+index 401a6a1c..60117627 100644
+--- a/candidates/sketchbiz-station-kitchen-20261202/assembled/frontend/src/pages/accounting/AccountingPage.tsx
++++ b/candidates/sketchbiz-five-readiness-fixes-20261202/owner/src/pages/accounting/AccountingPage.tsx
+@@ -171,7 +171,7 @@ function subtypeOptions(accountType: string): Array<{ value: string; label: stri
+ type AccountNodeProps = {
+   account: Account;
+   level?: number;
+-  onCreateChild: (account: Account) => void;
++  onCreateChild?: (account: Account) => void;
+ };
+ 
+ function AccountNode({ account, level = 0, onCreateChild }: AccountNodeProps): JSX.Element {
+@@ -204,9 +204,9 @@ function AccountNode({ account, level = 0, onCreateChild }: AccountNodeProps): J
+         <span className="w-16 text-xs uppercase text-gray-500">{account.normal_balance}</span>
+         <div className="flex items-center gap-2">
+           {account.is_system ? <Lock className="h-4 w-4 text-gray-400" /> : null}
+-          <Button size="sm" variant="ghost" onClick={() => onCreateChild(account)} disabled={!account.is_header}>
++          {onCreateChild && <Button size="sm" variant="ghost" onClick={() => onCreateChild(account)} disabled={!account.is_header}>
+             เพิ่มบัญชี
+-          </Button>
++          </Button>}
+         </div>
+       </div>
+       {open && hasChildren ? (
+@@ -297,7 +297,10 @@ export default function AccountingPage(): JSX.Element {
+   }, [entryLines]);
+ 
+   const createAccountMutation = useMutation({
+-    mutationFn: (payload: object) => accountingApi.createAccount(payload),
++    mutationFn: (payload: object) => {
++      if (useAuthStore.getState() && isSketchbizFinanceIdentity(useAuthStore.getState())) throw new Error("บัญชีร้านนี้เปิดอ่านอย่างเดียว");
++      return accountingApi.createAccount(payload);
++    },
+     onSuccess: async () => {
+       setAccountDialogOpen(false);
+       setAccountForm(defaultAccountForm);
+@@ -314,7 +317,10 @@ export default function AccountingPage(): JSX.Element {
+   });
+ 
+   const createEntryMutation = useMutation({
+-    mutationFn: (payload: object) => accountingApi.createEntry(payload),
++    mutationFn: (payload: object) => {
++      if (isSketchbizFinanceIdentity(useAuthStore.getState())) throw new Error("บัญชีร้านนี้เปิดอ่านอย่างเดียว");
++      return accountingApi.createEntry(payload);
++    },
+     onSuccess: async () => {
+       setEntryDialogOpen(false);
+       setEntryLines(defaultManualLines);
+@@ -332,7 +338,10 @@ export default function AccountingPage(): JSX.Element {
+   });
+ 
+   const reverseEntryMutation = useMutation({
+-    mutationFn: (entryId: string) => accountingApi.reverseEntry(entryId),
++    mutationFn: (entryId: string) => {
++      if (isSketchbizFinanceIdentity(useAuthStore.getState())) throw new Error("บัญชีร้านนี้เปิดอ่านอย่างเดียว");
++      return accountingApi.reverseEntry(entryId);
++    },
+     onSuccess: async () => {
+       await Promise.all([
+         queryClient.invalidateQueries({ queryKey: ["accounting", "entries"] }),
+@@ -347,6 +356,7 @@ export default function AccountingPage(): JSX.Element {
+   });
+ 
+   function openCreateChild(parent?: Account): void {
++    if (financeIdentity) return;
+     if (parent) {
+       setAccountForm({
+         ...defaultAccountForm,
+@@ -368,6 +378,7 @@ export default function AccountingPage(): JSX.Element {
+   }
+ 
+   function submitAccount(): void {
++    if (financeIdentity) return;
+     createAccountMutation.mutate({
+       parent_id: accountForm.parent_id || null,
+       code: accountForm.code,
+@@ -384,6 +395,7 @@ export default function AccountingPage(): JSX.Element {
+   }
+ 
+   function submitManualEntry(): void {
++    if (financeIdentity) return;
+     createEntryMutation.mutate({
+       entry_date: entryDate,
+       description: entryDescription,
+@@ -406,6 +418,7 @@ export default function AccountingPage(): JSX.Element {
+   return (
+     <div className="space-y-6">
+       <PageHeader title="บัญชี" subtitle="ระบบบัญชีและรายงานทางการเงิน" />
++      {financeIdentity && <p role="status">หน้านี้เปิดอ่านผังบัญชีและรายงาน ยังไม่รองรับเพิ่มบัญชี บันทึกบัญชีทั่วไป หรือกลับรายการ ใช้เมนูค่าใช้จ่ายและเจ้าหนี้สำหรับงานที่เปิดใช้แล้ว</p>}
+ 
+       <Tabs defaultValue="accounts" value={financeIdentity?financeTab:undefined} onValueChange={financeIdentity?setFinanceTab:undefined}>
+         <TabsList className="grid w-full grid-cols-2 gap-1 md:grid-cols-4">
+@@ -422,7 +435,7 @@ export default function AccountingPage(): JSX.Element {
+                 <CardTitle>ผังบัญชี</CardTitle>
+                 <p className="text-sm text-gray-500">แสดงผังบัญชีแบบต้นไม้พร้อมสีตามประเภทบัญชี</p>
+               </div>
+-              {hasPermission("accounting.invoice.create") ? (
++              {!financeIdentity && hasPermission("accounting.invoice.create") ? (
+                 <Button onClick={() => openCreateChild()}>
+                   <Plus className="mr-2 h-4 w-4" />
+                   เพิ่มบัญชี
+@@ -431,7 +444,7 @@ export default function AccountingPage(): JSX.Element {
+             </CardHeader>
+             <CardContent className="space-y-3">
+               {(treeAccountsQuery.data ?? []).map((account) => (
+-                <AccountNode key={account.id} account={account} onCreateChild={openCreateChild} />
++                <AccountNode key={account.id} account={account} onCreateChild={financeIdentity ? undefined : openCreateChild} />
+               ))}
+             </CardContent>
+           </Card>
+@@ -445,7 +458,7 @@ export default function AccountingPage(): JSX.Element {
+                   <CardTitle>รายการบัญชี</CardTitle>
+                   <p className="text-sm text-gray-500">ติดตามรายการบัญชี, auto-post และบันทึกรายการทั่วไป</p>
+                 </div>
+-                {hasPermission("accounting.invoice.create") ? (
++                {!financeIdentity && hasPermission("accounting.invoice.create") ? (
+                   <Button onClick={() => setEntryDialogOpen(true)}>
+                     <Plus className="mr-2 h-4 w-4" />
+                     บันทึกรายการทั่วไป
+@@ -523,7 +536,7 @@ export default function AccountingPage(): JSX.Element {
+                           <Button size="sm" variant="ghost" onClick={() => setEntryDetailId(entry.id)}>
+                             ดูรายละเอียด
+                           </Button>
+-                          {entry.entry_type === "manual" ? (
++                          {!financeIdentity && entry.entry_type === "manual" ? (
+                             <Button
+                               size="sm"
+                               variant="ghost"
+
+diff --git a/candidates/sketchbiz-account-management-20261202/assembled/operator/src/sketchbiz-product/RecipesPage.tsx b/candidates/sketchbiz-five-readiness-fixes-20261202/operator/src/sketchbiz-product/RecipesPage.tsx
+index 9615845b..854ee328 100644
+--- a/candidates/sketchbiz-account-management-20261202/assembled/operator/src/sketchbiz-product/RecipesPage.tsx
++++ b/candidates/sketchbiz-five-readiness-fixes-20261202/operator/src/sketchbiz-product/RecipesPage.tsx
+@@ -6,7 +6,7 @@ import api from '@/lib/api';
+ import {useAuthStore} from '@/stores/auth.store';
+ import {CatalogPicker} from './CatalogPicker';
+ import type {CatalogItem} from './api';
+-type Recipe={id:string;product_id:string;name:string;version_no:number;yield_qty:string;yield_unit:string;loss_percent:string;ingredients:{ingredient_id:string;ingredient_name?:string;quantity:string;unit:string}[];cost_per_yield?:string;cost_state?:string};
++type Recipe={id:string;product_id:string;name:string;version_no:number;yield_qty:string;yield_unit:string;loss_percent:string;ingredients:{ingredient_id:string;ingredient_name?:string;quantity:string;unit:string}[];cost_per_yield?:string|null;cost_state?:string};
+ type Line={id:string;name:string;quantity:string;unit:string};
+ export function RecipesPage(){
+  const auth=useAuthStore(),identity=JSON.stringify([auth.companyId,auth.brandId,auth.branchId,auth.user?.id,auth.businessType,auth.targetDatabase,auth.stationKey]);
+@@ -18,7 +18,7 @@ export function RecipesPage(){
+  const recovery=useRecipeAppendRecovery(recoveryIdentity===identity?recoverySource:'',identity,()=>{setCreating(false);setRevision(v=>v+1);});
+  const[data,setData]=useState<Recipe[]>([]),[page,setPage]=useState(1),[more,setMore]=useState(false),[error,setError]=useState(''),[revision,setRevision]=useState(0),[creating,setCreating]=useState(false);
+  useEffect(()=>{const c=new AbortController();setData([]);setSource('');setLoadedIdentity('');api.get<{data:Recipe[];has_more:boolean;source:string}>('/sketchbiz/product/recipes',{params:{page},signal:c.signal}).then(r=>{if(!c.signal.aborted&&governanceIdentity()===identity){setSource(r.data.source);setLoadedIdentity(identity);setData(r.data.data);setMore(r.data.has_more);setError('');}}).catch(()=>{if(!c.signal.aborted)setError('อ่านสูตรไม่สำเร็จ ตรวจสิทธิ์และความพร้อมของร้าน');});return()=>c.abort();},[page,revision,identity]);
+- return <><button disabled={recovery.busy} onClick={()=>setContextRevision(v=>v+1)}>อ่านบริบทคำขอสูตรใหม่</button><RecipeAppendRecoveryPanel recovery={recovery}/><ProductionPanel/>{governance&&source&&loadedIdentity===identity&&<><button onClick={()=>setGovernance(undefined)}>ปิดหลักฐานสูตร</button><RecipeGovernancePanel key={identity+governance} recipeId={governance} identity={identity} source={source}/></>}<h2>สูตรอาหารและการผลิต</h2><button disabled={recovery.pending||recovery.busy||!source||loadedIdentity!==identity||recoverySource!==source} onClick={()=>setCreating(v=>!v)}>{creating?'ปิดฟอร์ม':'เพิ่มสูตร / สร้างเวอร์ชันใหม่'}</button><p role="alert">{error}</p>{creating&&loadedIdentity===identity&&source===recoverySource&&<RecipeEditor key={identity+source} recovery={recovery} identity={identity}/> }<div className="sbp-metrics">{(loadedIdentity===identity?data:[]).map(r=><article key={r.id}><h3>{r.name} · รุ่น {r.version_no}</h3><button onClick={()=>setGovernance(r.id)}>ตรวจการอนุมัติ / เผยแพร่สูตร</button><p>ผลได้ {r.yield_qty} {r.yield_unit} · สูญเสีย {r.loss_percent}%</p>{r.cost_per_yield!==undefined&&<p>{r.cost_state==='received_basis'?'ต้นทุนตามรับซื้อ':'ต้นทุนประมาณการ'} / ผลได้: {r.cost_per_yield}</p>}<ul>{r.ingredients.map(i=><li key={i.ingredient_id}>{i.ingredient_name??'วัตถุดิบ'} · {i.quantity} {i.unit}</li>)}</ul></article>)}</div><button disabled={page===1} onClick={()=>setPage(p=>p-1)}>ก่อนหน้า</button><button disabled={!more} onClick={()=>setPage(p=>p+1)}>ถัดไป</button></>;
++ return <><button disabled={recovery.busy} onClick={()=>setContextRevision(v=>v+1)}>อ่านบริบทคำขอสูตรใหม่</button><RecipeAppendRecoveryPanel recovery={recovery}/><ProductionPanel/>{governance&&source&&loadedIdentity===identity&&<><button onClick={()=>setGovernance(undefined)}>ปิดหลักฐานสูตร</button><RecipeGovernancePanel key={identity+governance} recipeId={governance} identity={identity} source={source}/></>}<h2>สูตรอาหารและการผลิต</h2><button disabled={recovery.pending||recovery.busy||!source||loadedIdentity!==identity||recoverySource!==source} onClick={()=>setCreating(v=>!v)}>{creating?'ปิดฟอร์ม':'เพิ่มสูตร / สร้างเวอร์ชันใหม่'}</button><p role="alert">{error}</p>{creating&&loadedIdentity===identity&&source===recoverySource&&<RecipeEditor key={identity+source} recovery={recovery} identity={identity}/> }<div className="sbp-metrics">{(loadedIdentity===identity?data:[]).map(r=><article key={r.id}><h3>{r.name} · รุ่น {r.version_no}</h3><button onClick={()=>setGovernance(r.id)}>ตรวจการอนุมัติ / เผยแพร่สูตร</button><p>ผลได้ {r.yield_qty} {r.yield_unit} · สูญเสีย {r.loss_percent}%</p>{r.cost_state==='missing_cost_basis'?<p>ยังไม่มีต้นทุนยืนยันครบทุกวัตถุดิบ จึงยังไม่แสดงต้นทุนรวม</p>:r.cost_per_yield!=null&&<p>{r.cost_state==='received_basis'?'ต้นทุนตามรับซื้อ':'ต้นทุนประมาณการ'} / ผลได้: {r.cost_per_yield}</p>}<ul>{r.ingredients.map(i=><li key={i.ingredient_id}>{i.ingredient_name??'วัตถุดิบ'} · {i.quantity} {i.unit}</li>)}</ul></article>)}</div><button disabled={page===1} onClick={()=>setPage(p=>p-1)}>ก่อนหน้า</button><button disabled={!more} onClick={()=>setPage(p=>p+1)}>ถัดไป</button></>;
+ }
+ function RecipeEditor({recovery,identity}:{recovery:ReturnType<typeof useRecipeAppendRecovery>;identity:string}){
+  const brand=useAuthStore(s=>s.brandId),branch=useAuthStore(s=>s.branchId);
+
+diff --git a/candidates/sketchbiz-account-management-20261202/assembled/operator/src/pages/accounting/AccountingPage.tsx b/candidates/sketchbiz-five-readiness-fixes-20261202/operator/src/pages/accounting/AccountingPage.tsx
+index 401a6a1c..60117627 100644
+--- a/candidates/sketchbiz-account-management-20261202/assembled/operator/src/pages/accounting/AccountingPage.tsx
++++ b/candidates/sketchbiz-five-readiness-fixes-20261202/operator/src/pages/accounting/AccountingPage.tsx
+@@ -171,7 +171,7 @@ function subtypeOptions(accountType: string): Array<{ value: string; label: stri
+ type AccountNodeProps = {
+   account: Account;
+   level?: number;
+-  onCreateChild: (account: Account) => void;
++  onCreateChild?: (account: Account) => void;
+ };
+ 
+ function AccountNode({ account, level = 0, onCreateChild }: AccountNodeProps): JSX.Element {
+@@ -204,9 +204,9 @@ function AccountNode({ account, level = 0, onCreateChild }: AccountNodeProps): J
+         <span className="w-16 text-xs uppercase text-gray-500">{account.normal_balance}</span>
+         <div className="flex items-center gap-2">
+           {account.is_system ? <Lock className="h-4 w-4 text-gray-400" /> : null}
+-          <Button size="sm" variant="ghost" onClick={() => onCreateChild(account)} disabled={!account.is_header}>
++          {onCreateChild && <Button size="sm" variant="ghost" onClick={() => onCreateChild(account)} disabled={!account.is_header}>
+             เพิ่มบัญชี
+-          </Button>
++          </Button>}
+         </div>
+       </div>
+       {open && hasChildren ? (
+@@ -297,7 +297,10 @@ export default function AccountingPage(): JSX.Element {
+   }, [entryLines]);
+ 
+   const createAccountMutation = useMutation({
+-    mutationFn: (payload: object) => accountingApi.createAccount(payload),
++    mutationFn: (payload: object) => {
++      if (useAuthStore.getState() && isSketchbizFinanceIdentity(useAuthStore.getState())) throw new Error("บัญชีร้านนี้เปิดอ่านอย่างเดียว");
++      return accountingApi.createAccount(payload);
++    },
+     onSuccess: async () => {
+       setAccountDialogOpen(false);
+       setAccountForm(defaultAccountForm);
+@@ -314,7 +317,10 @@ export default function AccountingPage(): JSX.Element {
+   });
+ 
+   const createEntryMutation = useMutation({
+-    mutationFn: (payload: object) => accountingApi.createEntry(payload),
++    mutationFn: (payload: object) => {
++      if (isSketchbizFinanceIdentity(useAuthStore.getState())) throw new Error("บัญชีร้านนี้เปิดอ่านอย่างเดียว");
++      return accountingApi.createEntry(payload);
++    },
+     onSuccess: async () => {
+       setEntryDialogOpen(false);
+       setEntryLines(defaultManualLines);
+@@ -332,7 +338,10 @@ export default function AccountingPage(): JSX.Element {
+   });
+ 
+   const reverseEntryMutation = useMutation({
+-    mutationFn: (entryId: string) => accountingApi.reverseEntry(entryId),
++    mutationFn: (entryId: string) => {
++      if (isSketchbizFinanceIdentity(useAuthStore.getState())) throw new Error("บัญชีร้านนี้เปิดอ่านอย่างเดียว");
++      return accountingApi.reverseEntry(entryId);
++    },
+     onSuccess: async () => {
+       await Promise.all([
+         queryClient.invalidateQueries({ queryKey: ["accounting", "entries"] }),
+@@ -347,6 +356,7 @@ export default function AccountingPage(): JSX.Element {
+   });
+ 
+   function openCreateChild(parent?: Account): void {
++    if (financeIdentity) return;
+     if (parent) {
+       setAccountForm({
+         ...defaultAccountForm,
+@@ -368,6 +378,7 @@ export default function AccountingPage(): JSX.Element {
+   }
+ 
+   function submitAccount(): void {
++    if (financeIdentity) return;
+     createAccountMutation.mutate({
+       parent_id: accountForm.parent_id || null,
+       code: accountForm.code,
+@@ -384,6 +395,7 @@ export default function AccountingPage(): JSX.Element {
+   }
+ 
+   function submitManualEntry(): void {
++    if (financeIdentity) return;
+     createEntryMutation.mutate({
+       entry_date: entryDate,
+       description: entryDescription,
+@@ -406,6 +418,7 @@ export default function AccountingPage(): JSX.Element {
+   return (
+     <div className="space-y-6">
+       <PageHeader title="บัญชี" subtitle="ระบบบัญชีและรายงานทางการเงิน" />
++      {financeIdentity && <p role="status">หน้านี้เปิดอ่านผังบัญชีและรายงาน ยังไม่รองรับเพิ่มบัญชี บันทึกบัญชีทั่วไป หรือกลับรายการ ใช้เมนูค่าใช้จ่ายและเจ้าหนี้สำหรับงานที่เปิดใช้แล้ว</p>}
+ 
+       <Tabs defaultValue="accounts" value={financeIdentity?financeTab:undefined} onValueChange={financeIdentity?setFinanceTab:undefined}>
+         <TabsList className="grid w-full grid-cols-2 gap-1 md:grid-cols-4">
+@@ -422,7 +435,7 @@ export default function AccountingPage(): JSX.Element {
+                 <CardTitle>ผังบัญชี</CardTitle>
+                 <p className="text-sm text-gray-500">แสดงผังบัญชีแบบต้นไม้พร้อมสีตามประเภทบัญชี</p>
+               </div>
+-              {hasPermission("accounting.invoice.create") ? (
++              {!financeIdentity && hasPermission("accounting.invoice.create") ? (
+                 <Button onClick={() => openCreateChild()}>
+                   <Plus className="mr-2 h-4 w-4" />
+                   เพิ่มบัญชี
+@@ -431,7 +444,7 @@ export default function AccountingPage(): JSX.Element {
+             </CardHeader>
+             <CardContent className="space-y-3">
+               {(treeAccountsQuery.data ?? []).map((account) => (
+-                <AccountNode key={account.id} account={account} onCreateChild={openCreateChild} />
++                <AccountNode key={account.id} account={account} onCreateChild={financeIdentity ? undefined : openCreateChild} />
+               ))}
+             </CardContent>
+           </Card>
+@@ -445,7 +458,7 @@ export default function AccountingPage(): JSX.Element {
+                   <CardTitle>รายการบัญชี</CardTitle>
+                   <p className="text-sm text-gray-500">ติดตามรายการบัญชี, auto-post และบันทึกรายการทั่วไป</p>
+                 </div>
+-                {hasPermission("accounting.invoice.create") ? (
++                {!financeIdentity && hasPermission("accounting.invoice.create") ? (
+                   <Button onClick={() => setEntryDialogOpen(true)}>
+                     <Plus className="mr-2 h-4 w-4" />
+                     บันทึกรายการทั่วไป
+@@ -523,7 +536,7 @@ export default function AccountingPage(): JSX.Element {
+                           <Button size="sm" variant="ghost" onClick={() => setEntryDetailId(entry.id)}>
+                             ดูรายละเอียด
+                           </Button>
+-                          {entry.entry_type === "manual" ? (
++                          {!financeIdentity && entry.entry_type === "manual" ? (
+                             <Button
+                               size="sm"
+                               variant="ghost"
+
+diff --git a/candidates/public-marketing-release-20261201/frontend/src/pages/auth/SignupProductSelectorPage.tsx b/candidates/sketchbiz-five-readiness-fixes-20261202/public/src/pages/auth/SignupProductSelectorPage.tsx
+index 68e4d8b3..b7565777 100644
+--- a/candidates/public-marketing-release-20261201/frontend/src/pages/auth/SignupProductSelectorPage.tsx
++++ b/candidates/sketchbiz-five-readiness-fixes-20261202/public/src/pages/auth/SignupProductSelectorPage.tsx
+@@ -1,5 +1,5 @@
+ import { ArrowRight, BedDouble, Clock3, ShoppingCart, ShoppingBag, UtensilsCrossed, type LucideIcon } from "lucide-react";
+-import { Link } from "react-router-dom";
++import { Link, Navigate, useLocation } from "react-router-dom";
+ import { PLATFORM_BRAND } from "@/config/platformBrand";
+ import { registrationModules, type PlatformModuleKey } from "@/config/platformModules";
+ import { useQuery } from '@tanstack/react-query';
+@@ -49,6 +49,16 @@ function presentationFor(key: PlatformModuleKey): ProductPresentation {
+ }
+ 
+ export default function SignupProductSelectorPage(): JSX.Element {
++  const location = useLocation();
++  // The existing form reads selectable plans/POS from the server. Do not apply
++  // the old hard-coded product launch flags to central package registration.
++  if (window.location.hostname === 'app.foodchainservice.com') {
++    return <Navigate replace to={'/signup/restaurant' + location.search + location.hash} />;
++  }
++  return <LegacySignupProductSelectorPage />;
++}
++
++function LegacySignupProductSelectorPage(): JSX.Element {
+   const products = registrationModules();
+   const options = useQuery({queryKey:['public','signup-options'],queryFn:async()=>(await membershipApi.signupOptions()).data.data,retry:false});
+   if (!options.data?.enabled) return <main className="flex min-h-screen items-center justify-center bg-slate-50 p-6 text-slate-900"><section className="max-w-lg space-y-4 rounded-xl border bg-white p-6"><h1 className="text-2xl font-semibold">{options.isPending ? 'กำลังอ่านนโยบายสมัคร…' : 'ยังไม่เปิดสมัครออนไลน์'}</h1><p>กรุณาติดต่อทีม Foodchainservice เพื่อเปิดบริษัท ไม่คัดลอกข้อมูลทดสอบไป Production และไม่ใส่ข้อมูลตัวอย่างอัตโนมัติ</p><Link className="text-blue-700" to="/login">เข้าสู่ระบบบริษัทเดิม</Link></section></main>;

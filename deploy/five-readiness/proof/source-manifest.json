@@ -1,0 +1,81 @@
+{
+  "date": "2026-12-02",
+  "repository": "git@github.com:chaiyanutaiagent/restaurant.git",
+  "branch": "codex/recipe-quick-create",
+  "head": "c4c8c9bf14ab2863e225ed71a29b2418c0dfa86f",
+  "baseline": "recorded production Station owner/backend, account-management operator, public marketing source; no fresh server attestation",
+  "files": [
+    {
+      "source": "candidates/sketchbiz-station-kitchen-20261202/assembled/backend/app/services/hr_service.py",
+      "candidate": "candidates/sketchbiz-five-readiness-fixes-20261202/backend/app/services/hr_service.py",
+      "hashes": [
+        "5728af9a750e886b643e33c6a8be41eea2df06ac68d96c3284b85ad934921fee  candidates/sketchbiz-station-kitchen-20261202/assembled/backend/app/services/hr_service.py",
+        "2aab96ebf95338a2641aef046cad3e4c0c06dd7a558c2cd61ae20295ec6bab7f  candidates/sketchbiz-five-readiness-fixes-20261202/backend/app/services/hr_service.py"
+      ]
+    },
+    {
+      "source": "candidates/sketchbiz-station-kitchen-20261202/assembled/backend/app/services/recipe_service.py",
+      "candidate": "candidates/sketchbiz-five-readiness-fixes-20261202/backend/app/services/recipe_service.py",
+      "hashes": [
+        "a8f1c42746e9381d91d56588144d864ffc14835db481bb6804237e9c0543a8c3  candidates/sketchbiz-station-kitchen-20261202/assembled/backend/app/services/recipe_service.py",
+        "9afef3773a23ae8c08655f0a19b8fffee70d638e844635bbcdbfaec7c9ef50e2  candidates/sketchbiz-five-readiness-fixes-20261202/backend/app/services/recipe_service.py"
+      ]
+    },
+    {
+      "source": "candidates/sketchbiz-station-kitchen-20261202/assembled/backend/app/services/customer_entry.py",
+      "candidate": "candidates/sketchbiz-five-readiness-fixes-20261202/backend/app/services/customer_entry.py",
+      "hashes": [
+        "316b9ca48a91a4a3cf845505101798e1ac11a894cce672a24a21167a3c237d72  candidates/sketchbiz-station-kitchen-20261202/assembled/backend/app/services/customer_entry.py",
+        "1c8202fbf307d293b78f0ea71d7bbc4f3ce9ed48320d29a9af06620e5f7c9f51  candidates/sketchbiz-five-readiness-fixes-20261202/backend/app/services/customer_entry.py"
+      ]
+    },
+    {
+      "source": "candidates/sketchbiz-station-kitchen-20261202/assembled/backend/app/sketchbiz_product/recipes.py",
+      "candidate": "candidates/sketchbiz-five-readiness-fixes-20261202/backend/app/sketchbiz_product/recipes.py",
+      "hashes": [
+        "e27360deb96adb9d2b7b622306147baab227472f82f9905ebb3d2af4728f9cbc  candidates/sketchbiz-station-kitchen-20261202/assembled/backend/app/sketchbiz_product/recipes.py",
+        "96fed63ab781dedc7c641b4d6e441eb4d1aa4d2fb194e058e9e78df73a792f95  candidates/sketchbiz-five-readiness-fixes-20261202/backend/app/sketchbiz_product/recipes.py"
+      ]
+    },
+    {
+      "source": "candidates/sketchbiz-station-kitchen-20261202/assembled/frontend/src/sketchbiz-product/RecipesPage.tsx",
+      "candidate": "candidates/sketchbiz-five-readiness-fixes-20261202/owner/src/sketchbiz-product/RecipesPage.tsx",
+      "hashes": [
+        "0baca733f92e9df2a43ec8654bfc6769e1a2618efbf400f5ebf0ece77e0a3e45  candidates/sketchbiz-station-kitchen-20261202/assembled/frontend/src/sketchbiz-product/RecipesPage.tsx",
+        "48800dc00fde5fdabcd0c7b0326834a4170fc2da0e3ded5b77710056cd921e52  candidates/sketchbiz-five-readiness-fixes-20261202/owner/src/sketchbiz-product/RecipesPage.tsx"
+      ]
+    },
+    {
+      "source": "candidates/sketchbiz-station-kitchen-20261202/assembled/frontend/src/pages/accounting/AccountingPage.tsx",
+      "candidate": "candidates/sketchbiz-five-readiness-fixes-20261202/owner/src/pages/accounting/AccountingPage.tsx",
+      "hashes": [
+        "1327c6ffc085cfa781da631469d8af5a3e172c0e5b476163d3dda145816b44e0  candidates/sketchbiz-station-kitchen-20261202/assembled/frontend/src/pages/accounting/AccountingPage.tsx",
+        "e00eac02b9edde4d9c7bbdd3b4895a3e8aa9c40f894778a84187f0b92401fe20  candidates/sketchbiz-five-readiness-fixes-20261202/owner/src/pages/accounting/AccountingPage.tsx"
+      ]
+    },
+    {
+      "source": "candidates/sketchbiz-account-management-20261202/assembled/operator/src/sketchbiz-product/RecipesPage.tsx",
+      "candidate": "candidates/sketchbiz-five-readiness-fixes-20261202/operator/src/sketchbiz-product/RecipesPage.tsx",
+      "hashes": [
+        "0baca733f92e9df2a43ec8654bfc6769e1a2618efbf400f5ebf0ece77e0a3e45  candidates/sketchbiz-account-management-20261202/assembled/operator/src/sketchbiz-product/RecipesPage.tsx",
+        "48800dc00fde5fdabcd0c7b0326834a4170fc2da0e3ded5b77710056cd921e52  candidates/sketchbiz-five-readiness-fixes-20261202/operator/src/sketchbiz-product/RecipesPage.tsx"
+      ]
+    },
+    {
+      "source": "candidates/sketchbiz-account-management-20261202/assembled/operator/src/pages/accounting/AccountingPage.tsx",
+      "candidate": "candidates/sketchbiz-five-readiness-fixes-20261202/operator/src/pages/accounting/AccountingPage.tsx",
+      "hashes": [
+        "1327c6ffc085cfa781da631469d8af5a3e172c0e5b476163d3dda145816b44e0  candidates/sketchbiz-account-management-20261202/assembled/operator/src/pages/accounting/AccountingPage.tsx",
+        "e00eac02b9edde4d9c7bbdd3b4895a3e8aa9c40f894778a84187f0b92401fe20  candidates/sketchbiz-five-readiness-fixes-20261202/operator/src/pages/accounting/AccountingPage.tsx"
+      ]
+    },
+    {
+      "source": "candidates/public-marketing-release-20261201/frontend/src/pages/auth/SignupProductSelectorPage.tsx",
+      "candidate": "candidates/sketchbiz-five-readiness-fixes-20261202/public/src/pages/auth/SignupProductSelectorPage.tsx",
+      "hashes": [
+        "19396d99c36f4708c1f30643f439ef6bd53d33186f02dcadeb144f22421182c5  candidates/public-marketing-release-20261201/frontend/src/pages/auth/SignupProductSelectorPage.tsx",
+        "2c2f50c8a15d44638f36e98631b7ce57f830be6c5ab271416de9d01e92af11b7  candidates/sketchbiz-five-readiness-fixes-20261202/public/src/pages/auth/SignupProductSelectorPage.tsx"
+      ]
+    }
+  ]
+}

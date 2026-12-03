@@ -1,0 +1,103 @@
+{
+  "base": {
+    "runtime": "sha256:fd80357db775a50cf39564b718c39b32b3b588cda47f25212cfd5e4bfebbca78",
+    "owner": "sha256:6c4dde72145abfd1b4e7572535d71335980aa1897ca6376198296d2e1d15ed66"
+  },
+  "schema": "sbhr0037",
+  "backend": {
+    "app/services/hr_service.py": {
+      "before": "5728af9a750e886b643e33c6a8be41eea2df06ac68d96c3284b85ad934921fee",
+      "after": "2aab96ebf95338a2641aef046cad3e4c0c06dd7a558c2cd61ae20295ec6bab7f"
+    },
+    "app/services/recipe_service.py": {
+      "before": "a8f1c42746e9381d91d56588144d864ffc14835db481bb6804237e9c0543a8c3",
+      "after": "9afef3773a23ae8c08655f0a19b8fffee70d638e844635bbcdbfaec7c9ef50e2"
+    },
+    "app/services/customer_entry.py": {
+      "before": "316b9ca48a91a4a3cf845505101798e1ac11a894cce672a24a21167a3c237d72",
+      "after": "1c8202fbf307d293b78f0ea71d7bbc4f3ce9ed48320d29a9af06620e5f7c9f51"
+    },
+    "app/sketchbiz_product/recipes.py": {
+      "before": "e27360deb96adb9d2b7b622306147baab227472f82f9905ebb3d2af4728f9cbc",
+      "after": "96fed63ab781dedc7c641b4d6e441eb4d1aa4d2fb194e058e9e78df73a792f95"
+    },
+    "app/platform_workspace/entries/sketchbiz-dedicated-prod-v1.html": {
+      "before": "cea6e024eaa1b9b23a49bcfd787a0dc68356c87e55e5519902a10bf42c54385b",
+      "after": "300e9b291cccb8a8d072a1c6f91a1a489a7a714bea394c2c4dfcc0eef0d4a81a"
+    }
+  },
+  "owner": {
+    "index.html": "24a4f60129df935ef27fb109aa1564d69bafce2f72027a5b02079ed5c4612692",
+    "tax-claim.html": "1d340a5d99ff13641a6914fa040ebb69d173be0dc742b2977cb525a6e787120e",
+    "sketchbiz-menu-illustrations-v1/sticky-rice.webp": "0f63517d6a527cca07fb6f9a77546a8705e57b61be360e762e9314c6d167d783",
+    "sketchbiz-menu-illustrations-v1/rice-namtok-pork.webp": "757525152a9b22c442c5297a4ec0eaaf5c7fe79fb997aa5ea61fa053d101f300",
+    "sketchbiz-menu-illustrations-v1/sticky-rice-grilled-pork.webp": "f1567e849ea807899b17dca74f8f77340ecdac162347cb005534f34238fcd1b7",
+    "sketchbiz-menu-illustrations-v1/namtok-pork.webp": "9bb921bea8658ac3a261b8f98e1eacfc9ba8a407fe56ee5c6ce535032b34acd7",
+    "sketchbiz-menu-illustrations-v1/grilled-pork.webp": "377f386c2206765f80f28c2f217bd17f96e1baac60ef0af605b0881d8e236bb4",
+    "sketchbiz-menu-illustrations-v1/chili-relish.webp": "44af8778b528614bb3f5b187e6c6363093e374664f89c5bfaad96280bd970261",
+    "sketchbiz-menu-illustrations-v1/rice-grilled-pork.webp": "0aa979f20aded9c056c50e19fdbd08603c07a5135dc7664a7d5223228e605a09",
+    "sketchbiz-presentation-illustrations-v1/tissue.webp": "6dc385bc3a1fca35c3c461c911e35f8567e9cddd474ab1b5d59a1d9197d14ea2",
+    "sketchbiz-presentation-illustrations-v1/paper-cups.webp": "c6858ae5174afce9a874112c86621cbdcbcce0ec34ca0efcd0b1f2ab1648fca1",
+    "sketchbiz-presentation-illustrations-v1/water.webp": "f7e8d54091150c338875ba42425df2d8f99a3cb1f94782bf6797f890da6f7467",
+    "sketchbiz-presentation-illustrations-v1/garbage-bags.webp": "4f28c38377b7fa0299e3bc57df534fde8e66d4cd8bd674002390805a9dc684a1",
+    "assets/app--qOIl09B.css": "04e7268a6f9f3cac284bbaab579c148e5b36b8943481271879e7c1ab7e24cd04",
+    "assets/vendor-data-zumsG0hG.js": "34408851dc0480341170ab6210aea791ef44a02d77498c342d2be98dbb13f7f4",
+    "assets/vendor-charts-2Qd16LQU.js": "6a9a996d727e7c3df217e55805fe11f5ffda1662fe2dff8c686b238cff6d584b",
+    "assets/app-LRqyllEu.js": "da6c7fadca5489a820c68ebf0e755f1c01c8a8d64325e8bdca2929d9dd1ecbec",
+    "assets/vendor-icons-ClgE49l0.js": "71a4e76dd7d2d209fcf1e1d7b9c8de96d09abd7ae8c3fdfc785cdea3fe9a2cf8",
+    "assets/taxClaim-D60-sf4d.css": "e8871f9dc89340a24744307e10f525f0ca9df10bfc72e1f73f3c4e21dfd9728a",
+    "assets/api-CRTt3ZZ1.js": "15ca1afb6f95fd13a80fa9e8c2c84551c42ae613c6cd629ffe1ba5bfdc704b9e",
+    "assets/taxClaim-DFF_DS5x.js": "3f619bb1c3370ddb89c7287fb4475d5748bada5b4d61cc160bb2be924d088ce6",
+    "assets/vendor-Bzu4JhGN.js": "463b1c763f0c065de842f364071da145ea27aef9730e924ba61c46fea6066cf2",
+    "assets/BuyerAssistance-_pU8HDaV.js": "71a3939aba1b5e13753b7120af387dc74bed0f2a223672af82e134b843d7ead6",
+    "vendor/tesseract-6.0.1/worker.min.js.LICENSE.txt": "45f54171aeaa1d10c0c1a66f374b7bba1f02472b1487fbe892eec04f840002ac",
+    "vendor/tesseract-6.0.1/source-manifest.json": "7eda9987ff0d4aea93ae99ee91af32eef4a02c4943fd2389856d9cb84a2e77a4",
+    "vendor/tesseract-6.0.1/tesseract.min.js": "10fff78484067759c43028a02a72d76d0b90eb17302bb23b58a9ec5410bc928b",
+    "vendor/tesseract-6.0.1/worker.min.js": "38645599043239c0eb6db08a6504a92dcdc292200535f3e9339cd77c4443b842",
+    "vendor/tesseract-6.0.1/tesseract.min.js.LICENSE.txt": "cdf963ced7d25a0f98901a547647b4d6e2dbe0197fd78c87a059a87b0e542fe2",
+    "vendor/tesseract-6.0.1/core/tesseract-core-simd-lstm.js": "be3504705d7111d1d1f3f7f9dff326c26d334031ede36e31c4d3cf883027e982",
+    "vendor/tesseract-6.0.1/core/LICENSE": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08",
+    "vendor/tesseract-6.0.1/core/tesseract-core-simd-lstm.wasm": "187d76742dfc0d8929f0b49a619f145bb6370730776c7bd0d3e20c6b2098808d",
+    "vendor/tesseract-6.0.1/core/tesseract-core-lstm.js": "48a3ee8e00924cb8c7f0cc0d099b1318fea120af56b3ee8fb3a70dd2311806c2",
+    "vendor/tesseract-6.0.1/core/tesseract-core-simd-lstm.wasm.js": "9d7c43fb206dc9f48475228b46bf35f888fa9e6259da2e67d5a75c77049f2dc7",
+    "vendor/tesseract-6.0.1/core/tesseract-core-lstm.wasm": "220e2e87551edccb85519796a170469f8ab2a8055216789e3b8b1ada18b7bc2b",
+    "vendor/tesseract-6.0.1/core/tesseract-core.wasm": "740f7e466a2f026e1f1e54a2e0d9957e386d8166110d1290224abd3d08986106",
+    "vendor/tesseract-6.0.1/core/tesseract-core-lstm.wasm.js": "775a35df6f2ae100e02609443e6bd5cafcd07983dd6175454ca4a432a7730687",
+    "vendor/tesseract-6.0.1/core/tesseract-core-simd.wasm": "ca11ee92a02023e4f5083eefd0966fb83b297416da54e997b9f6ce445f719c9b",
+    "vendor/tesseract-6.0.1/core/tesseract-core.wasm.js": "e66872f6a76f5ad414d73d21512245df0de3060ad4871a97c47efceaab27b955",
+    "vendor/tesseract-6.0.1/core/tesseract-core.js": "8d7d9776c8552951f8d3bb903dafb22d4e2e065564d7e1b3d523383670a94ecd",
+    "vendor/tesseract-6.0.1/core/tesseract-core-simd.js": "85762abcc52bc6f4762b1429e2986c8ea963db76632770970c0485fb6d6aa820",
+    "vendor/tesseract-6.0.1/core/tesseract-core-simd.wasm.js": "3b0678c47a8dea6abb931b214171c08b742a5b9a9fcbbb1a028a08d5de6e9d4c",
+    "vendor/tesseract-6.0.1/lang/tha-README.md": "efadae835304af13487763bbca7fdb4c831356296bee94e11f0b222336a8a3a0",
+    "vendor/tesseract-6.0.1/lang/eng-README.md": "adcb325473fe124291951a0a3d29fcb54b341828881570e45c42dc2a3a61a45d",
+    "vendor/tesseract-6.0.1/lang/tha.traineddata.gz": "4550a5505184d1b79cf10416d5b19e643001d95411d5e717954dd26feef3ae74",
+    "vendor/tesseract-6.0.1/lang/eng.traineddata.gz": "45b4cb346724ac1774f1c36f42f182b887bcdb28ebe63e6fff90ac41f3fcff91",
+    "sw.js": "76c6ab24236a4f5681b588770e04231e71fa96d224570aaf06adce9032914657"
+  },
+  "operator": {
+    "index.html": "300e9b291cccb8a8d072a1c6f91a1a489a7a714bea394c2c4dfcc0eef0d4a81a",
+    "assets/vendor-data-DzLHkEuR.js": "73f44eb610c6c198794b0fa487a7e9cd3101180b9baa5550c547633010dbeaa9",
+    "assets/api-C7xAjzSx.js": "3450f90fa9b44079a26b26ca575902598e65948e28d38744e8b70ac81a387dad",
+    "assets/App-FGl_GNV-.js": "649c570d6926e3c81fb86a371d90265eb35aba93d56c2259dd654f5c6e3e77f4",
+    "assets/vendor-aGGy2gzc.js": "4375598225ac2c1d990ac1a576558993c4a82942ef2ab25e7504840e89703f41",
+    "assets/workspaceStorage-C2MpSFAE.js": "f59e66d7687726be063743133266f9aadc07494b1a83d78ba0de5038c6b2cd80",
+    "assets/vendor-icons-D9lXMoLS.js": "5f767db332a89fbccd306dda61261c55643068fce8717a5ce531094355b2498d",
+    "assets/CheckerCredentialsPage-lIvJQG8r.js": "8ae2dbd1ff23cd316b1c673b4169616076102bb3c6884958c52d34a8703a1cae",
+    "assets/auth.store-CEmJ0Wuf.js": "7c9c7a31d39baff36e5b2b5916ab9d17697aff665ae70c2687a82b1798a31700",
+    "assets/taxClaim-D60-sf4d.css": "e8871f9dc89340a24744307e10f525f0ca9df10bfc72e1f73f3c4e21dfd9728a",
+    "assets/taxClaim-BSr1C14N.js": "beb2152dbd1c0d2cd937d695bb9467822cea147eb230a711da51ace6fe234fb7",
+    "assets/vendor-charts-XljrGjfU.js": "112b619b06d14ebce2d14353f2a3b9c192643ab86288139529f16d7f632958f0",
+    "assets/app-EbSJvf75.css": "1a31aec3eb1f1341fead9595b1f35787893908aa6bf0718a46bf8812c064ebf7",
+    "assets/app-W6qrPmD0.js": "e4265fdcb283782766ce9e350ac3e8ca76604ba9d7e6bd1dd873d1bfb8f4946a",
+    "assets/BuyerAssistance-B-pEqJfJ.js": "dea880d1efdb1dde57acc36945071354b4754a9f5ce98b677b53655af9eda77e",
+    "assets/CheckerCredentialsPage-Cz_CF5VD.css": "fcc5dce18649777e21983f9b544b99ef082080a681920a16b44af06ed43dced6",
+    "assets/App-DIm5Y6k2.css": "a031e7bf2afa7bfe0cad132a7cc712c32891de8088454e819d8f66187402be47",
+    "assets/PlatformWorkspaceEntry-DkmmPD8a.js": "57f6b1267f9b6f5c52e4914fb7516b8b320993617a17ebc45e87269cd11f1f27"
+  },
+  "new_permissions": [],
+  "new_migration": null,
+  "configuration_changes": [],
+  "no_business_data_seed": true,
+  "old_tests_rerun": false,
+  "operator_index_before": "cea6e024eaa1b9b23a49bcfd787a0dc68356c87e55e5519902a10bf42c54385b"
+}

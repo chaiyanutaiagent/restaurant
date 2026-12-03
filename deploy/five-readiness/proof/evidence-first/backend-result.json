@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "passed": [
+    "new_leave_balance_GET_service_readonly_missing_and_existing_no_insert",
+    "new_BOM_received_states_line_quantity_conversion_and_missing_basis",
+    "new_BOM_read_projection_unknown_not_zero_known_zero_retained",
+    "new_company_menu_existing_destinations_permissions_module_setup_other_company"
+  ],
+  "limits": "Real SQL for changed reads; synthetic identity and entry policy ports; not normal auth/HTTP or financial acceptance"
+}
